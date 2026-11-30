@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0 - 2026-11-30
+
+### Added
+
+- **kaml-schema**, JSON Schema for kaml, built on kaml-core, kaml-document and kaml-serialization:
+  - `jsonSchemaOf` derives a schema in draft 2020-12 from a `SerialDescriptor`: definitions in `$defs` by serial
+    name, `null` through `anyOf`, enums, lists, maps with string or enum keys, the ranges of every number type,
+    unsigned ones included, sealed and registered polymorphic types after the polymorphism of the `YamlFormat`, the
+    names of `@YamlNames` and the lines of `@YamlComment` as `description`; `JsonSchemaExtension` adds keywords from
+    the annotations of a property or a class.
+  - The typed model `JsonSchemaNode`, `JsonSchemaObject` and `JsonSchemaBoolean`, with exact `JsonSchemaNumber`s,
+    read from a node or text with `JsonSchemaNode.of` and `JsonSchemaNode.parse`, and built with `jsonSchema { }`.
+  - `JsonSchemaRegistry` and `jsonSchemaRegistry { }` compile schemas of drafts 2020-12, 2019-09 and 7 to a
+    `JsonSchema`, with resources and a `JsonSchemaLoader` for the documents a reference needs, never the network.
+  - Validation with `unevaluatedItems`, `unevaluatedProperties`, `$dynamicRef` and `$recursiveRef`, exact
+    arithmetic for numbers, patterns in linear time and the formats `date-time`, `date`, `time`, `duration`,
+    `email`, `hostname` with IDNA A-labels, `ipv4`, `ipv6`, `uri`, `uri-reference`, `uuid`, `json-pointer`,
+    `relative-json-pointer` and `regex`; results with typed `JsonSchemaErrorCode`s and the flag, basic and detailed
+    output formats, `JsonSchemaDiagnostic`s on the syntax tree and `JsonSchemaHint`s for editors.
+  - `JsonSchemaLimits` bound the nodes and depth of a schema, its documents, the depth, reference hops and steps of
+    a validation, the errors of a result, patterns and the length of numbers, each with a hard ceiling.
+  - `JsonSchemaAssociations` choose a schema by glob or by a `yaml-language-server` modeline.
+  - The official JSON-Schema-Test-Suite runs on the JVM and on Wasm with an empty skip list.
+- **The regular-expression engine of kaml-document reads the regular subset of ECMA-262** as well as I-Regexp:
+  anchors, word boundaries, class escapes, non-capturing and named groups, lazy quantifiers and the escapes of the
+  `u` flag, still in linear time. `LinearRegexp`, `RegexpSyntax` and `RegexpCompilation` in
+  `com.davils.kaml.document.regexp` share it with the other Davils libraries as `@DavilsInternal` API; back
+  references and lookaround are reported as unsupported and never run. JSONPath is unchanged.
+
 ## 1.0.1 - 2026-11-26
 
 ### Changed
