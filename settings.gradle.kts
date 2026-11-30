@@ -127,4 +127,5 @@ rootProject.name = "kaml"
 
 include(":kaml-core")
 include(":kaml-document")
+include(":kaml-schema")
 include(":kaml-serialization")

@@ -86,7 +86,7 @@ kreate {
 
         aggregate {
             enabled = isRoot
-            members = setOf(":", ":kaml-core", ":kaml-document", ":kaml-serialization")
+            members = setOf(":", ":kaml-core", ":kaml-document", ":kaml-schema", ":kaml-serialization")
         }
 
         reports {

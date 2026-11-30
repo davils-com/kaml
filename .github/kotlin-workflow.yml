@@ -23,9 +23,13 @@ gradle:
 check:
   tasks: [check]
   reproducible:
-    clean-tasks: [":kaml-core:clean", ":kaml-document:clean", ":kaml-serialization:clean"]
-    tasks: [":kaml-core:jvmJar", ":kaml-document:jvmJar", ":kaml-serialization:jvmJar"]
-    artifacts: ["kaml-core/build/libs/*.jar", "kaml-document/build/libs/*.jar", "kaml-serialization/build/libs/*.jar"]
+    clean-tasks: [":kaml-core:clean", ":kaml-document:clean", ":kaml-schema:clean", ":kaml-serialization:clean"]
+    tasks: [":kaml-core:jvmJar", ":kaml-document:jvmJar", ":kaml-schema:jvmJar", ":kaml-serialization:jvmJar"]
+    artifacts:
+      - "kaml-core/build/libs/*.jar"
+      - "kaml-document/build/libs/*.jar"
+      - "kaml-schema/build/libs/*.jar"
+      - "kaml-serialization/build/libs/*.jar"
 
 policy:
   # Line breaks and the default charset differ on Windows, and kaml reads and writes text, so develop, main and a tag
@@ -56,6 +60,7 @@ publish:
     - ":kaml-core:publishAllPublicationsToDavilsRepository"
     - ":kaml-document:publishAllPublicationsToDavilsRepository"
     - ":kaml-serialization:publishAllPublicationsToDavilsRepository"
+    - ":kaml-schema:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # kaml's own build makes every build without a release tag a snapshot.
@@ -93,6 +98,15 @@ release:
       - path: com/davils/kaml-serialization
         artifact: kaml-serialization
         task: ":kaml-serialization:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kaml-schema-jvm
+        artifact: kaml-schema-jvm
+        task: ":kaml-schema:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kaml-schema-wasm-js
+        artifact: kaml-schema-wasm-js
+        task: ":kaml-schema:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaml-schema
+        artifact: kaml-schema
+        task: ":kaml-schema:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kaml-core/build/libs/*.jar"
@@ -101,6 +115,8 @@ release:
       - "kaml-document/build/libs/*.klib"
       - "kaml-serialization/build/libs/*.jar"
       - "kaml-serialization/build/libs/*.klib"
+      - "kaml-schema/build/libs/*.jar"
+      - "kaml-schema/build/libs/*.klib"
   github-release:
     enabled: false
 
