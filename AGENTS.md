@@ -10,13 +10,17 @@ standard it is used for, with security first.
 | Module | Artifact | Purpose |
 |---|---|---|
 | `kaml-core` | `com.davils:kaml-core` | The limits and diagnostics, strict decoding of YAML sources, the parser and its lossless syntax tree with incremental reparsing, the event stream, the node model, the failsafe, JSON, core and YAML 1.1 schemas, the composer, the emitter, the `Yaml` facade, the typed view of the syntax tree, the editor and the formatter |
-| `kaml-document` | `com.davils:kaml-document` | JSON Pointer, JSONPath with a linear-time I-Regexp engine, JSON Patch and JSON Merge Patch, layered merges, diffs and fail-closed redaction of YAML documents |
+| `kaml-document` | `com.davils:kaml-document` | JSON Pointer, JSONPath with a linear-time engine for I-Regexp and the regular subset of ECMA-262, JSON Patch and JSON Merge Patch, layered merges, diffs and fail-closed redaction of YAML documents |
 | `kaml-serialization` | `com.davils:kaml-serialization` | `YamlFormat` for kotlinx.serialization: decoding, encoding, polymorphism and the interop with JSON |
+| `kaml-schema` | `com.davils:kaml-schema` | JSON Schema: schemas derived from kotlinx.serialization descriptors, the typed schema model and its builder, a validator of drafts 2020-12, 2019-09 and 7 with exact numbers and linear-time patterns, diagnostics on the syntax tree, the registry, associations and hints |
 | `build-logic` | - | One convention plugin per concern, composed by `kaml.kotlin-library` and `kaml.serialization-library` for the modules and `kaml.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The modules are ported from the YAML stack of an internal Davils project and arrive one by one; until a module
 exists, its row describes where its code goes. `kaml-core` builds on `com.davils:kore-core`, `kaml-document` and
-`kaml-serialization` build on `kaml-core`, and `kaml-serialization` on kotlinx.serialization as well.
+`kaml-serialization` build on `kaml-core`, and `kaml-serialization` on kotlinx.serialization as well. `kaml-schema`
+builds on `kaml-core`, `kaml-document` and `kaml-serialization`; it runs its patterns on the regular-expression engine
+of `kaml-document`, which kaml-document shares through the `@DavilsInternal` API of
+`com.davils.kaml.document.regexp`.
 
 The root package of a module is `com.davils.kaml.<module without kaml->`, such as `com.davils.kaml.core`, and its
 Java module has the same name. Every module declares it in `src/jvmMain/java/module-info.java` and exports only
@@ -107,8 +111,8 @@ a caller fails closed.
 
 - **Limits before work.** Every entry point checks its input against `YamlLimits` before it does work that grows
   with the input, such as the length of the source, of a scalar and of a number, and refuses what is too large with
-  a diagnostic or an exception. Nothing is truncated silently. A new limit goes into `YamlLimits`, never into a
-  private constant, and has a hard upper bound: no preset, the most relaxed one included, is unbounded, and no
+  a diagnostic or an exception. Nothing is truncated silently. A new limit goes into `YamlLimits`, or into `JsonSchemaLimits` for
+  kaml-schema, never into a private constant, and has a hard upper bound: no preset, the most relaxed one included, is unbounded, and no
   entry point, the syntax tree and its incremental reparse included, bypasses a limit.
 - **Budgets apply while the work is done.** The budgets of nodes, scalars, anchors, aliases and diagnostics are
   charged while events and nodes are built, not checked afterwards, so an oversized document stops at the first
@@ -121,10 +125,12 @@ a caller fails closed.
   serializer, checks its depth against a limit before it descends. A `YamlNode` knows its depth and refuses one
   beyond the hard limit, also when it is built in code. A walk that can be iterative, such as the descendant segment
   `..` of JSONPath, is iterative and has a step and a result budget.
-- **No input decides the complexity.** Regular expressions of a JSONPath run on the I-Regexp engine of
-  `kaml-document` in O(n·m); input never reaches `Regex`. Decimal numbers are converted in linear time, other radixes
-  within `maxNumberLength`, and a scalar that is too long is never parsed as a number. A structure keyed by input, such as
-  mapping keys, duplicate detection, merges, diffs and redaction, is indexed in a total order, never by hash codes
+- **No input decides the complexity.** Regular expressions of a JSONPath and the patterns of a JSON Schema run on the
+  linear-time engine of `kaml-document` in O(n·m), as I-Regexp or as the regular subset of ECMA-262; a pattern
+  outside that subset is reported as unsupported and never run, and input never reaches `Regex`. Decimal numbers are
+  converted in linear time, other radixes within `maxNumberLength`, and a scalar that is too long is never parsed as
+  a number. JSON Schema compares and divides numbers exactly, in steps it charges to its budget. A structure keyed by
+  input, such as mapping keys, duplicate detection, merges, diffs and redaction, is indexed in a total order, never by hash codes
   alone, so colliding hash codes cannot make it quadratic on the JVM or on Wasm.
 - **Escape untrusted text exactly once, at the sink.** Whatever shows text that may come from input, such as an
   exception message, a diagnostic, a `toString` or a report, writes it through `SafeText` of Kore, which escapes
@@ -171,7 +177,9 @@ a caller fails closed.
   shared `fixture` folder of the area; a `fixture` folder holds at least two files, so a lone fixture lives next to the
   tests that use it. `src/test` is rejected by the build.
 - The YAML test suite lives once, in `kaml-core/src/jvmUnitTest/resources`, and runs on the JVM; selected cases run
-  inline in `src/commonUnitTest/kotlin` on both targets.
+  inline in `src/commonUnitTest/kotlin` on both targets. The JSON-Schema-Test-Suite lives as Kotlin sources in the
+  conformance fixture of `kaml-schema` and runs on both targets; its README in
+  `kaml-schema/src/commonUnitTest/resources/json-schema-test-suite` names the pinned tag and how the sources were made.
 - Property tests with adversarial generators for every parser and every security invariant: YAML, JSONPath, JSON
   Pointer and patches; emitting and parsing again gives the same graph; an incremental reparse gives the same tree as
   a full parse; random bytes never throw an unexpected exception.
@@ -180,8 +188,8 @@ a caller fails closed.
 ## Build
 
 - Every module applies exactly one plugin, `id("kaml.kotlin-library")`, or `id("kaml.serialization-library")` for
-  `kaml-serialization`, and declares nothing but its description and its dependencies, through the configurations
-  of the source sets such as `commonMainApi`. Detekt, Kover, Kotest, Trivy, the compiler and publishing are configured
+  `kaml-serialization` and `kaml-schema`, and declares nothing but its description and its dependencies, through the
+  configurations of the source sets such as `commonMainApi`. Detekt, Kover, Kotest, Trivy, the compiler and publishing are configured
   only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
   catalog. What Kreate cannot express yet is added to Kreate, never programmed here.
@@ -267,5 +275,5 @@ and `DAVILS_MAVEN_SECRET`, as kotlin-workflow hands them to Gradle, and the sign
 ## Git
 
 Work on `develop`, release from `main`. Conventional Commits in English with the module as scope, such as
-`feat(core): ...`, `fix(document): ...` or `feat(serialization): ...`. Small commits, one concern each. Commit only
-when asked. No `Co-Authored-By` trailer and no other attribution to tools or AI assistants.
+`feat(core): ...`, `fix(document): ...`, `feat(serialization): ...` or `feat(schema): ...`. Small commits, one concern
+each. Commit only when asked. No `Co-Authored-By` trailer and no other attribution to tools or AI assistants.

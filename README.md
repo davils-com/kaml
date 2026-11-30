@@ -9,10 +9,11 @@ with untrusted input. It is published under the [Apache License 2.0](LICENSE).
 | `kaml-core` | `com.davils:kaml-core` | Strict decoding of UTF-8, UTF-16 and UTF-32, a lossless parser, the event stream, the node graph, the failsafe, JSON, core and YAML 1.1 schemas, the emitter, the `Yaml` facade, the lossless syntax tree with incremental reparsing, the editor that keeps comments and the formatter |
 | `kaml-document` | `com.davils:kaml-document` | JSON Pointer, JSONPath on a linear-time I-Regexp engine, JSON Patch and JSON Merge Patch on the graph and in place on the text, layered merges with origins, diffs and redaction that fails closed |
 | `kaml-serialization` | `com.davils:kaml-serialization` | `YamlFormat` for kotlinx.serialization with positioned diagnostics, a closed registry for polymorphism and the conversion to and from `JsonElement` |
+| `kaml-schema` | `com.davils:kaml-schema` | JSON Schema: schemas derived from kotlinx.serialization descriptors, a typed schema model with a builder, a validator of drafts 2020-12, 2019-09 and 7 with exact numbers and linear-time patterns, diagnostics on the syntax tree, a registry without network access, associations and hints |
 
 kaml is a Kotlin Multiplatform library for two targets, `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the
-JVM it requires JDK 25, and every module is a named Java module: `com.davils.kaml.core`, `com.davils.kaml.document`
-and `com.davils.kaml.serialization`. On Wasm it is tested under Node.js and runs in the browser as well. Everything
+JVM it requires JDK 25, and every module is a named Java module: `com.davils.kaml.core`, `com.davils.kaml.document`,
+`com.davils.kaml.serialization` and `com.davils.kaml.schema`. On Wasm it is tested under Node.js and runs in the browser as well. Everything
 that reads or writes YAML is common code, so both targets give the same results.
 
 ## Installation
@@ -36,9 +37,10 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.davils:kaml-core:1.0.1")
-    implementation("com.davils:kaml-document:1.0.1")
-    implementation("com.davils:kaml-serialization:1.0.1")
+    implementation("com.davils:kaml-core:1.1.0")
+    implementation("com.davils:kaml-document:1.1.0")
+    implementation("com.davils:kaml-serialization:1.1.0")
+    implementation("com.davils:kaml-schema:1.1.0")
 }
 ```
 
@@ -113,6 +115,27 @@ when (val decoding = YamlFormat.Default.decodeOrFailure<Server>(text)) {
 
 A type name in a document selects only a serializer the application registered or a sealed subclass; kaml never
 instantiates a class by its name. Messages never echo the input or the message of a serializer.
+
+### JSON Schema
+
+```kotlin
+@Serializable
+class Server(@YamlComment("The port to listen on") val port: Int = 8080, val host: String)
+
+val schema: JsonSchemaObject = jsonSchemaOf<Server>()
+val compiled = (JsonSchemaRegistry.Default.read(schema) as JsonSchemaReading.Read).schema
+val result = compiled.validate(root)
+val diagnostics = compiled.validate(YamlSyntaxTree.parse(text))
+```
+
+`jsonSchemaOf` derives a schema in draft 2020-12 from a serializer, following the naming, polymorphism and unknown
+keys of the `YamlFormat`; a `JsonSchemaExtension` adds keywords from the annotations of a property. The schema is a
+typed model, `JsonSchemaObject`, that `JsonSchemaNode.parse` also reads from text, so two versions can be compared
+keyword by keyword. A `JsonSchemaRegistry` compiles schemas of drafts 2020-12, 2019-09 and 7; references resolve only
+to the schema, its resources and what a caller's loader returns, never to the network. Validation compares numbers
+exactly, runs patterns as the regular subset of ECMA-262 in linear time, reports a pattern outside it as unsupported,
+and stops at the limits of `JsonSchemaLimits` with an undecided result that is never valid. The official
+JSON-Schema-Test-Suite passes on the JVM and on Wasm.
 
 ## Security
 

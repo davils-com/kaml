@@ -37,7 +37,9 @@ controls:
   every **JSON Patch** and **JSON Merge Patch** and every layer of a merge,
 - the **paths and documents of a redaction**, except the decision which paths are sensitive,
 - the **values** an application hands to `kaml-serialization` and the **comments, tags and anchors** it asks the
-  emitter to write.
+  emitter to write,
+- every **JSON Schema** `kaml-schema` reads, including its patterns, references and numbers, every document a
+  loader returns for it, and every **instance** it validates.
 
 The sinks that must stay safe are logs, terminals and reports that show messages, diagnostics and `toString`
 output, and every YAML text kaml writes, which may be parsed again by kaml or by any other YAML parser.
@@ -62,6 +64,8 @@ The following are **in scope**:
 - a redaction that leaves a sensitive value readable, through an alias, a merge key, a duplicate key, a comment or a
   document with parse errors, or that reveals the length or the count of what it hid,
 - a tag or a type name that makes `kaml-serialization` choose a serializer the application did not register,
+- a schema or an instance that makes a validation of `kaml-schema` run beyond its `JsonSchemaLimits`, run a pattern
+  outside the regular subset of ECMA-262, reach the network, or end as valid although it was undecided,
 - malformed input, such as invalid UTF-8, UTF-16 or UTF-32 or a lone surrogate, that is accepted or silently
   replaced instead of refused.
 
@@ -99,6 +103,10 @@ The following are **not** vulnerabilities in kaml:
   tree charges the whole stream again, so a tree that exceeds a limit never composes to a graph.
 - The partial graph of a failed parse may hold U+FFFD where the source held a code point YAML does not allow; the
   result is always `Failed` with an error diagnostic for it.
+- `kaml-schema` runs only the regular subset of ECMA-262 patterns. A schema with a back reference, a lookaround or a
+  Unicode property other than a general category cannot be validated: every validation that reaches such a pattern
+  is undecided and invalid. The formats `idn-email`, `idn-hostname`, `iri`, `iri-reference` and `uri-template` are
+  annotations only.
 - A decoding message of `kaml-serialization` leaves out the value that did not fit. `isValueQuoted` shows it,
   escaped and shortened, for debugging; keep it off when documents may hold secrets in fields of the wrong type.
 
