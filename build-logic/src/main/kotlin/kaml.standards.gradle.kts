@@ -28,7 +28,12 @@ kreate {
 
             inventory {
                 includes.set(setOf("*.md", "docs/**", "kaml-*/src/**"))
-                excludes.set(setOf("kaml-core/src/jvmUnitTest/resources/yaml-test-suite/**"))
+                excludes.set(
+                    setOf(
+                        "kaml-core/src/jvmUnitTest/resources/yaml-test-suite/**",
+                        "kaml-schema/src/commonUnitTest/kotlin/com/davils/kaml/schema/conformance/fixture/**",
+                    ),
+                )
             }
 
             github("yaml/yaml-spec") {
@@ -69,6 +74,41 @@ kreate {
             }
             rfc(9535) {
                 note = "JSONPath of kaml-document and the paths of a redaction."
+            }
+            draft("draft-bhutton-json-schema") {
+                note = "JSON Schema 2020-12 core of kaml-schema: references, dynamic scopes, vocabularies, the " +
+                    "applicators, the unevaluated keywords and the output formats; drafts 2019-09 and 7 as well."
+            }
+            draft("draft-bhutton-json-schema-validation") {
+                note = "JSON Schema 2020-12 validation of kaml-schema: exact numbers, ECMA-262 patterns in linear " +
+                    "time and the format assertions."
+            }
+            draft("draft-bhutton-relative-json-pointer") {
+                note = "The format relative-json-pointer of kaml-schema."
+            }
+            github("json-schema-org/JSON-Schema-Test-Suite") {
+                note = "The conformance cases kaml-schema runs on the JVM and on Wasm; its test resources pin the tag."
+            }
+            rfc(3339) {
+                note = "The formats date-time, date, time and duration of kaml-schema."
+            }
+            rfc(1123) {
+                note = "The format hostname of kaml-schema."
+            }
+            rfc(3492) {
+                note = "Punycode, which the format hostname of kaml-schema decodes to check A-labels."
+            }
+            rfc(5892) {
+                note = "The contextual rules of IDNA that the format hostname of kaml-schema checks."
+            }
+            rfc(5321) {
+                note = "The format email of kaml-schema."
+            }
+            rfc(4291) {
+                note = "The format ipv6 of kaml-schema."
+            }
+            rfc(9562) {
+                note = "The format uuid of kaml-schema."
             }
         }
     }
