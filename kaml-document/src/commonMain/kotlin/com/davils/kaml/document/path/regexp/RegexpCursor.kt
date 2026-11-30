@@ -25,6 +25,12 @@ internal class RegexpCursor(pattern: String) {
     var isValid: Boolean = true
         private set
 
+    var isSupported: Boolean = true
+        private set
+
+    var isTooLarge: Boolean = false
+        private set
+
     val isAtEnd: Boolean get() = index >= codePoints.size
 
     fun peek(ahead: Int = 0): Int = codePoints.getOrElse(index + ahead) { -1 }
@@ -47,5 +53,13 @@ internal class RegexpCursor(pattern: String) {
 
     fun require(condition: Boolean) {
         if (!condition) isValid = false
+    }
+
+    fun unsupported() {
+        isSupported = false
+    }
+
+    fun tooLarge() {
+        isTooLarge = true
     }
 }

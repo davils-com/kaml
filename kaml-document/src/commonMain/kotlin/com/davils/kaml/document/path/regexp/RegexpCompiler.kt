@@ -44,6 +44,7 @@ internal class RegexpCompiler(private val maximumSize: Int, private val budget: 
             is RegexpNode.Sequence -> node.items.forEach(::emit)
             is RegexpNode.Alternation -> alternation(node.branches)
             is RegexpNode.Repeat -> repeat(node)
+            is RegexpNode.Assertion -> add(Instruction.Assert(node.kind))
         }
     }
 

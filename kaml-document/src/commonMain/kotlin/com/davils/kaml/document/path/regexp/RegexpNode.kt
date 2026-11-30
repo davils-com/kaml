@@ -24,4 +24,6 @@ internal sealed interface RegexpNode {
     data class Alternation(val branches: List<RegexpNode>) : RegexpNode
 
     data class Repeat(val node: RegexpNode, val least: Int, val most: Int?) : RegexpNode
+
+    data class Assertion(val kind: RegexpAssertion) : RegexpNode
 }

@@ -31,5 +31,9 @@ internal sealed interface Instruction {
         var target: Int = target
     }
 
+    class Assert(kind: RegexpAssertion) : Instruction {
+        val kind: RegexpAssertion = kind
+    }
+
     object Match : Instruction
 }

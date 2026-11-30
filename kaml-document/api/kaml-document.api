@@ -388,3 +388,46 @@ public final class com/davils/kaml/document/redact/YamlRedactionResult$Refused :
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaml/document/regexp/LinearRegexp {
+	public static final field Companion Lcom/davils/kaml/document/regexp/LinearRegexp$Companion;
+	public final fun containsMatchIn (Ljava/lang/String;Lcom/davils/kore/core/budget/WorkBudget;)Ljava/lang/Boolean;
+	public final fun getSize ()I
+	public final fun matches (Ljava/lang/String;Lcom/davils/kore/core/budget/WorkBudget;)Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaml/document/regexp/LinearRegexp$Companion {
+	public final fun compile (Ljava/lang/String;Lcom/davils/kaml/document/regexp/RegexpSyntax;III)Lcom/davils/kaml/document/regexp/RegexpCompilation;
+}
+
+public abstract interface class com/davils/kaml/document/regexp/RegexpCompilation {
+}
+
+public final class com/davils/kaml/document/regexp/RegexpCompilation$Compiled : com/davils/kaml/document/regexp/RegexpCompilation {
+	public final fun getRegexp ()Lcom/davils/kaml/document/regexp/LinearRegexp;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaml/document/regexp/RegexpCompilation$Invalid : com/davils/kaml/document/regexp/RegexpCompilation {
+	public static final field INSTANCE Lcom/davils/kaml/document/regexp/RegexpCompilation$Invalid;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaml/document/regexp/RegexpCompilation$TooLarge : com/davils/kaml/document/regexp/RegexpCompilation {
+	public static final field INSTANCE Lcom/davils/kaml/document/regexp/RegexpCompilation$TooLarge;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaml/document/regexp/RegexpCompilation$Unsupported : com/davils/kaml/document/regexp/RegexpCompilation {
+	public static final field INSTANCE Lcom/davils/kaml/document/regexp/RegexpCompilation$Unsupported;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaml/document/regexp/RegexpSyntax : java/lang/Enum {
+	public static final field EcmaScript Lcom/davils/kaml/document/regexp/RegexpSyntax;
+	public static final field IRegexp Lcom/davils/kaml/document/regexp/RegexpSyntax;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaml/document/regexp/RegexpSyntax;
+	public static fun values ()[Lcom/davils/kaml/document/regexp/RegexpSyntax;
+}
+

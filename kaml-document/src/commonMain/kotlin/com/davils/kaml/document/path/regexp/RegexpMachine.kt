@@ -31,8 +31,12 @@ internal class RegexpMachine(private val program: List<Instruction>) {
     private val stack = IntArray(size * 2 + 1)
     private var generation = 0L
     private var steps = 0L
+    private var subject = IntArray(0)
+    private var at = 0
 
     fun run(subject: IntArray, isWhole: Boolean, budget: WorkBudget): Boolean? {
+        this.subject = subject
+        at = 0
         generation++
         steps = 0L
         currentCount = closure(0, current, 0)
@@ -40,6 +44,7 @@ internal class RegexpMachine(private val program: List<Instruction>) {
         var isMatched = !isWhole && hasMatch()
         var isWithinBudget = budget.tryCharge(takeSteps())
         while (isWithinBudget && !isMatched && isRunning(position, subject.size, isWhole)) {
+            at = position + 1
             advance(subject[position], isWhole)
             position++
             isMatched = !isWhole && hasMatch()
@@ -99,12 +104,28 @@ internal class RegexpMachine(private val program: List<Instruction>) {
                     stack[top++] = instruction.target
                 }
 
+                is Instruction.Assert -> {
+                    if (holds(instruction.kind)) stack[top++] = pc + 1
+                }
+
                 is Instruction.Consume, Instruction.Match -> {
                     threads[added++] = pc
                 }
             }
         }
         return added
+    }
+
+    private fun holds(kind: RegexpAssertion): Boolean = when (kind) {
+        RegexpAssertion.Start -> at == 0
+        RegexpAssertion.End -> at == subject.size
+        RegexpAssertion.WordBoundary -> isWordAt(at - 1) != isWordAt(at)
+        RegexpAssertion.NotWordBoundary -> isWordAt(at - 1) == isWordAt(at)
+    }
+
+    private fun isWordAt(position: Int): Boolean {
+        val codePoint = subject.getOrElse(position) { -1 }
+        return EcmaCharSets.WORD.contains(codePoint)
     }
 
     private fun hasMatch(): Boolean = (0 until currentCount).any { thread ->
