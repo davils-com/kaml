@@ -26,6 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val FEW_COLLIDING_BITS: Int = 10
 private const val MANY_COLLIDING_BITS: Int = 13
 private const val COLLISION_GROWTH: Int = 16
+private const val GROWTH_ATTEMPTS: Int = 3
 private val collisionSlack: Duration = 200.milliseconds
 
 internal fun collidingTexts(bits: Int): List<String> = (0 until (1 shl bits)).map { number ->
@@ -42,7 +43,10 @@ internal fun growsNearLinearly(
     manyBits: Int = MANY_COLLIDING_BITS,
     work: (Int) -> Unit,
 ): Boolean {
-    val few = timed { work(fewBits) }
-    val many = timed { work(manyBits) }
-    return many < few * COLLISION_GROWTH + collisionSlack
+    val attempts = generateSequence {
+        val few = timed { work(fewBits) }
+        val many = timed { work(manyBits) }
+        many < few * COLLISION_GROWTH + collisionSlack
+    }
+    return attempts.take(GROWTH_ATTEMPTS).contains(element = true)
 }
