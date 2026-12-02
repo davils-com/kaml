@@ -4,8 +4,10 @@ kreate = "5.6.3"
 kore = "2.5.2"
 serialization = "1.13.0"
 
-# classpath patches to fix vulnerabilities
+# classpath patches to fix vulnerabilities, read by kaml.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
