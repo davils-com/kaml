@@ -17,7 +17,6 @@
 package com.davils.kaml.serialization.annotation
 
 import com.davils.kaml.core.model.YamlScalarStyle
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialInfo
 
 /**
@@ -28,7 +27,6 @@ import kotlinx.serialization.SerialInfo
  * @property scalar the style to write the value in, such as [YamlScalarStyle.Literal] for a script.
  * @since 1.0.0
  */
-@OptIn(ExperimentalSerializationApi::class)
 @SerialInfo
 @Target(AnnotationTarget.PROPERTY)
 public annotation class YamlStyle(val scalar: YamlScalarStyle)

@@ -58,7 +58,12 @@ internal class DecodeContext(val configuration: YamlFormatConfiguration, private
         val value = root(node).decodeSerializableValue(deserializer)
         decoding(value, earlier + collected)
     } catch (failure: DecodeFailure) {
-        YamlDecoding.Failed(earlier + collected + failure.diagnostic)
+        val diagnostics = buildList {
+            addAll(earlier)
+            addAll(collected)
+            add(failure.diagnostic)
+        }
+        YamlDecoding.Failed(diagnostics)
     }
 
     fun report(code: YamlDiagnosticCode, location: YamlNode, message: String) {
@@ -183,7 +188,7 @@ internal class DecodeContext(val configuration: YamlFormatConfiguration, private
 
     private fun base64(text: String): ByteArray? = try {
         Base64.decode(text)
-    } catch (expected: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         null
     }
 

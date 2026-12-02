@@ -16,7 +16,6 @@
 
 package com.davils.kaml.serialization.annotation
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialInfo
 
 /**
@@ -31,7 +30,6 @@ import kotlinx.serialization.SerialInfo
  * @property names the alternative names of the property.
  * @since 1.0.0
  */
-@OptIn(ExperimentalSerializationApi::class)
 @SerialInfo
 @Target(AnnotationTarget.PROPERTY)
 public annotation class YamlNames(vararg val names: String)

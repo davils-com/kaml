@@ -21,12 +21,10 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.isNull
 import com.davils.kaml.core.node.yamlNull
 import com.davils.kaml.serialization.PropertyNames
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
 import kotlinx.serialization.encoding.CompositeDecoder
 
-@OptIn(ExperimentalSerializationApi::class)
 internal class ClassDecoder(
     context: DecodeContext,
     descriptor: SerialDescriptor,

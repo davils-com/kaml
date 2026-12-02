@@ -16,7 +16,6 @@
 
 package com.davils.kaml.serialization.annotation
 
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialInfo
 
 /**
@@ -30,7 +29,6 @@ import kotlinx.serialization.SerialInfo
  * @property lines the lines of the comment, without the leading `#`.
  * @since 1.0.0
  */
-@OptIn(ExperimentalSerializationApi::class)
 @SerialInfo
 @Target(AnnotationTarget.PROPERTY)
 public annotation class YamlComment(vararg val lines: String)

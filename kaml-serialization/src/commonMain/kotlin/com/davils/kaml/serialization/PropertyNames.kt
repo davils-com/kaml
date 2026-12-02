@@ -19,10 +19,9 @@ package com.davils.kaml.serialization
 import com.davils.kaml.serialization.annotation.YamlNames
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.descriptors.SerialDescriptor
 
-@OptIn(ExperimentalSerializationApi::class, DavilsInternal::class)
+@OptIn(DavilsInternal::class)
 internal class PropertyNames private constructor(private val descriptor: SerialDescriptor) {
     private val names = ArrayList<String>()
     private val indices = HashMap<String, Int>()
