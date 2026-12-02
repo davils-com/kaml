@@ -291,9 +291,14 @@ public class JsonSchemaBuilder internal constructor() : ValidatingBuilder<JsonSc
             ("additionalProperties" to yamlScalar(false)).takeIf { isClosed },
             ("oneOf" to yamlSequence(oneOf.toList())).takeIf { oneOf.isNotEmpty() },
             ("anyOf" to yamlSequence(anyOf.toList())).takeIf { anyOf.isNotEmpty() },
-            ("\$defs" to mapping(definitions.entries)).takeIf { definitions.size > 0 },
+            ($$"$defs" to mapping(definitions.entries)).takeIf { definitions.size > 0 },
         )
-        val all = annotations + structure + keywords + extensions.entries
+        val all = buildList {
+            addAll(annotations)
+            addAll(structure)
+            addAll(keywords)
+            addAll(extensions.entries)
+        }
         val unique = all.distinctBy { (name, _) -> name }
         return mapping(unique)
     }
@@ -334,7 +339,7 @@ public class JsonSchemaBuilder internal constructor() : ValidatingBuilder<JsonSc
         const val ARRAY: String = "array"
         const val OBJECT: String = "object"
         const val ENUM: String = "enum"
-        const val REF: String = "\$ref"
+        const val REF: String = $$"$ref"
         val EMPTY: JsonSchemaObject = emptyObject()
     }
 }

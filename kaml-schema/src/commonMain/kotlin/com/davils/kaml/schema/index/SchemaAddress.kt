@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kaml.schema.index
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kaml.document.pointer.at
-import com.davils.kore.core.annotation.DavilsInternal
 
 internal class SchemaAddress(val document: SchemaDocument, val pointer: JsonPointer, val node: YamlNode) {
     val key: String = document.ordinal.toString() + "#" + pointer.text

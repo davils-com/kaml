@@ -211,7 +211,7 @@ public enum class JsonSchemaErrorCode(public val keyword: String, public val isU
      *
      * @since 1.1.0
      */
-    UnresolvedReference("\$ref", isUndecided = true),
+    UnresolvedReference($$"$ref", isUndecided = true),
 
     /**
      * A pattern of `pattern` or `patternProperties` that is invalid, too large or not regular, so it was not run. The
@@ -227,12 +227,12 @@ public enum class JsonSchemaErrorCode(public val keyword: String, public val isU
      *
      * @since 1.1.0
      */
-    LimitExceeded("\$limit", isUndecided = true),
+    LimitExceeded($$"$limit", isUndecided = true),
 
     /**
      * The document of a syntax tree that was to be validated does not exist or has an error, so it was not validated.
      *
      * @since 1.1.0
      */
-    UnreadableDocument("\$document", isUndecided = true),
+    UnreadableDocument($$"$document", isUndecided = true),
 }

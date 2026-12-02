@@ -75,7 +75,7 @@ internal object Uris {
 
     private fun ByteArray.decodedOrNull(): String? = try {
         decodeToString(throwOnInvalidSequence = true)
-    } catch (expected: CharacterCodingException) {
+    } catch (_: CharacterCodingException) {
         null
     }
 }

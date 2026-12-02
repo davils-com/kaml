@@ -73,7 +73,11 @@ internal class SchemaLinks(private val index: SchemaIndex, private val budget: W
             (0 until count).mapNotNull { position -> address.child(listOf(keyword, position.toString())) }
         }
         val conditional = branches.mapNotNull(address::child)
-        return referenced + combined + conditional
+        return buildList {
+            addAll(referenced)
+            addAll(combined)
+            addAll(conditional)
+        }
     }
 
     private fun namedOf(address: SchemaAddress, node: YamlNode.Mapping, token: String): List<SchemaAddress> {

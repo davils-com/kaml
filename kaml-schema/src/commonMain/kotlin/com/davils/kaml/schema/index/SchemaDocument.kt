@@ -18,10 +18,4 @@ package com.davils.kaml.schema.index
 
 import com.davils.kaml.core.node.YamlNode
 
-internal class SchemaDocument(root: YamlNode, uri: String, ordinal: Int) {
-    val root: YamlNode = root
-
-    val uri: String = uri
-
-    val ordinal: Int = ordinal
-}
+internal class SchemaDocument(val root: YamlNode, val uri: String, val ordinal: Int)

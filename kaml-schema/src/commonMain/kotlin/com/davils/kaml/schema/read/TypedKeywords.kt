@@ -18,11 +18,11 @@ package com.davils.kaml.schema.read
 
 internal object TypedKeywords {
     val TEXT: Set<String> = setOf(
-        "\$id", "\$schema", "\$anchor", "\$dynamicAnchor", "\$ref", "\$dynamicRef", "\$comment", "pattern",
+        $$"$id", $$"$schema", $$"$anchor", $$"$dynamicAnchor", $$"$ref", $$"$dynamicRef", $$"$comment", "pattern",
         "title", "description", "format", "contentEncoding", "contentMediaType",
     )
 
-    val SCHEMA_MAP: Set<String> = setOf("\$defs", "dependentSchemas", "properties", "patternProperties")
+    val SCHEMA_MAP: Set<String> = setOf($$"$defs", "dependentSchemas", "properties", "patternProperties")
 
     val SCHEMAS: Set<String> = setOf("allOf", "anyOf", "oneOf", "prefixItems")
 
@@ -56,16 +56,18 @@ internal object TypedKeywords {
 
     val NAMES_MAP: Set<String> = setOf("dependentRequired")
 
-    val all: Set<String> = TEXT +
-        SCHEMA +
-        SCHEMAS +
-        SCHEMA_MAP +
-        NUMBER +
-        COUNT +
-        FLAG +
-        TYPES +
-        NODES +
-        NODE +
-        NAMES +
-        NAMES_MAP
+    val all: Set<String> = buildSet {
+        addAll(TEXT)
+        addAll(SCHEMA)
+        addAll(SCHEMAS)
+        addAll(SCHEMA_MAP)
+        addAll(NUMBER)
+        addAll(COUNT)
+        addAll(FLAG)
+        addAll(TYPES)
+        addAll(NODES)
+        addAll(NODE)
+        addAll(NAMES)
+        addAll(NAMES_MAP)
+    }
 }

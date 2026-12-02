@@ -90,6 +90,6 @@ public enum class JsonSchemaType(public val keyword: String) {
          * @return the type, or `null` if no type has that name.
          * @since 1.1.0
          */
-        public fun of(keyword: kotlin.String): JsonSchemaType? = entries.firstOrNull { type -> type.keyword == keyword }
+        public fun of(keyword: String): JsonSchemaType? = entries.firstOrNull { type -> type.keyword == keyword }
     }
 }

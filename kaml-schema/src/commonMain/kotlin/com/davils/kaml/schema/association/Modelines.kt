@@ -17,7 +17,7 @@
 package com.davils.kaml.schema.association
 
 private const val MARKER: String = "yaml-language-server"
-private const val KEY: String = "\$schema="
+private const val KEY: String = $$"$schema="
 
 internal object Modelines {
     fun schemaOf(text: String, maximumLines: Int, maximumLength: Int): String? {

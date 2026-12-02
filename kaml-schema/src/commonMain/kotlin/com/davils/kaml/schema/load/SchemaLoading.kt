@@ -143,9 +143,11 @@ internal class SchemaLoading(
     }
 
     private fun documentsOf(schema: YamlNode, uri: String): List<IndexedDocument> {
-        val sources = listOf(uri to IndexedSource(schema, DocumentRole.Schema)) +
-            resources.map { (resource, node) -> resource to IndexedSource(node, DocumentRole.Schema) } +
-            fetched
+        val sources = buildList {
+            add(uri to IndexedSource(schema, DocumentRole.Schema))
+            addAll(resources.map { (resource, node) -> resource to IndexedSource(node, DocumentRole.Schema) })
+            addAll(fetched)
+        }
         return sources.mapIndexed { ordinal, (source, indexed) ->
             IndexedDocument(SchemaDocument(indexed.root, source, ordinal), indexed.role)
         }

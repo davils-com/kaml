@@ -14,15 +14,12 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kaml.schema.model
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kaml.schema.JsonSchemaLimits
 import com.davils.kaml.schema.read.ObjectRules
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 
@@ -47,56 +44,56 @@ public class JsonSchemaObject internal constructor(private val parts: ObjectPart
      *
      * @since 1.1.0
      */
-    public val id: String? = parts.text("\$id")
+    public val id: String? = parts.text($$"$id")
 
     /**
      * The `$schema`: the URI of the dialect or meta-schema.
      *
      * @since 1.1.0
      */
-    public val schema: String? = parts.text("\$schema")
+    public val schema: String? = parts.text($$"$schema")
 
     /**
      * The `$anchor`: a plain name other schemas can refer to.
      *
      * @since 1.1.0
      */
-    public val anchor: String? = parts.text("\$anchor")
+    public val anchor: String? = parts.text($$"$anchor")
 
     /**
      * The `$dynamicAnchor`: a name `$dynamicRef` resolves in the dynamic scope.
      *
      * @since 1.1.0
      */
-    public val dynamicAnchor: String? = parts.text("\$dynamicAnchor")
+    public val dynamicAnchor: String? = parts.text($$"$dynamicAnchor")
 
     /**
      * The `$ref`: the URI reference of the schema this one applies.
      *
      * @since 1.1.0
      */
-    public val ref: String? = parts.text("\$ref")
+    public val ref: String? = parts.text($$"$ref")
 
     /**
      * The `$dynamicRef`: a reference resolved in the dynamic scope.
      *
      * @since 1.1.0
      */
-    public val dynamicRef: String? = parts.text("\$dynamicRef")
+    public val dynamicRef: String? = parts.text($$"$dynamicRef")
 
     /**
      * The `$comment`: a note for maintainers that validation ignores.
      *
      * @since 1.1.0
      */
-    public val comment: String? = parts.text("\$comment")
+    public val comment: String? = parts.text($$"$comment")
 
     /**
      * The `$defs`: the definitions this schema holds, by name.
      *
      * @since 1.1.0
      */
-    public val defs: Map<String, JsonSchemaNode> = parts.schemaMap("\$defs")
+    public val defs: Map<String, JsonSchemaNode> = parts.schemaMap($$"$defs")
 
     /**
      * The `allOf`: schemas a value must match all of.

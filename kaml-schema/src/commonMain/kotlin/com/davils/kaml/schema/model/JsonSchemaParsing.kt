@@ -31,17 +31,10 @@ public sealed interface JsonSchemaParsing {
     /**
      * The schema was read.
      *
-     * @param schema the schema.
+     * @property schema the schema.
      * @since 1.1.0
      */
-    public class Parsed internal constructor(schema: JsonSchemaNode) : JsonSchemaParsing {
-        /**
-         * The schema.
-         *
-         * @since 1.1.0
-         */
-        public val schema: JsonSchemaNode = schema
-
+    public class Parsed internal constructor(public val schema: JsonSchemaNode) : JsonSchemaParsing {
         /**
          * Returns a short description of the schema.
          *

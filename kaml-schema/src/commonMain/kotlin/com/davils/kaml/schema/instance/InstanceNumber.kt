@@ -19,15 +19,11 @@ package com.davils.kaml.schema.instance
 internal sealed interface InstanceNumber {
     fun compareTo(bound: Decimal): Int?
 
-    class Finite(value: Decimal) : InstanceNumber {
-        val value: Decimal = value
-
+    class Finite(val value: Decimal) : InstanceNumber {
         override fun compareTo(bound: Decimal): Int = value.compareTo(bound)
     }
 
-    class Infinite(isNegative: Boolean) : InstanceNumber {
-        val isNegative: Boolean = isNegative
-
+    class Infinite(val isNegative: Boolean) : InstanceNumber {
         override fun compareTo(bound: Decimal): Int = (-1).takeIf { isNegative } ?: 1
     }
 

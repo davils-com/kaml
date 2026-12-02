@@ -32,17 +32,10 @@ public sealed interface JsonSchemaReading {
     /**
      * The schema was read and every reference it holds resolved.
      *
-     * @param schema the compiled schema.
+     * @property schema the compiled schema.
      * @since 1.1.0
      */
-    public class Read internal constructor(schema: JsonSchema) : JsonSchemaReading {
-        /**
-         * The compiled schema.
-         *
-         * @since 1.1.0
-         */
-        public val schema: JsonSchema = schema
-
+    public class Read internal constructor(public val schema: JsonSchema) : JsonSchemaReading {
         /**
          * Returns a short description of the schema.
          *

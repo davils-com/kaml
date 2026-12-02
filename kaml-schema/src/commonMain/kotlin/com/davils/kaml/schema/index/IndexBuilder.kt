@@ -334,7 +334,7 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         const val RETIRED_MESSAGE: String = "The schema names a draft that is not supported"
         const val VOCABULARY_MESSAGE: String = "The meta-schema requires a vocabulary that is not supported"
         const val PATTERN_MESSAGE: String = "The pattern cannot run in linear time within its limits"
-        const val INVALID_ID: String = "The \$id is not a URI reference"
+        const val INVALID_ID: String = $$"The $id is not a URI reference"
         const val INVALID_REF: String = "The reference is not a URI reference"
         val referenceKeywords: List<String> = listOf(Keywords.REF, Keywords.DYNAMIC_REF, Keywords.RECURSIVE_REF)
     }

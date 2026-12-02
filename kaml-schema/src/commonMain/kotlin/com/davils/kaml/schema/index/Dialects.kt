@@ -26,6 +26,7 @@ internal object Dialects {
         "https://json-schema.org/draft/2020-12/schema" to JsonSchemaDialect.Draft202012,
     )
 
+    @Suppress("HttpUrlsUsage")
     private val retired: Set<String> = setOf(
         "http://json-schema.org/schema",
         "http://json-schema.org/draft-03/schema",
@@ -33,6 +34,7 @@ internal object Dialects {
         "http://json-schema.org/draft-06/schema",
     )
 
+    @Suppress("HttpUrlsUsage")
     private val standardPrefixes: List<String> = listOf("https://json-schema.org/", "http://json-schema.org/")
 
     fun named(uri: String): JsonSchemaDialect? = known[uri.removeSuffix("#")]

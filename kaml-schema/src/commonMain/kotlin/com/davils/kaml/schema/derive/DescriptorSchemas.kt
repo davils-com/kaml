@@ -59,9 +59,11 @@ internal class DescriptorSchemas(
     fun of(descriptor: SerialDescriptor): JsonSchemaObject {
         val root = schemaOf(descriptor, depth = 0)
         val defined = (DEFS to mapping(definitions.entries)).takeIf { definitions.size > 0 }
-        val members = listOf(SCHEMA to yamlScalar(JsonSchemaDialect.Draft202012.uri)) +
-            membersOf(root) +
-            listOfNotNull(defined)
+        val members = buildList {
+            add(SCHEMA to yamlScalar(JsonSchemaDialect.Draft202012.uri))
+            addAll(membersOf(root))
+            addAll(listOfNotNull(defined))
+        }
         return when (val parsing = ModelReader(limits).read(mapping(members))) {
             is JsonSchemaParsing.Parsed -> parsing.schema as JsonSchemaObject
             is JsonSchemaParsing.Failed -> throw failureOf(parsing)
@@ -252,7 +254,7 @@ internal class DescriptorSchemas(
 
     private fun contextualOf(descriptor: SerialDescriptor, depth: Int): YamlNode {
         val resolved = configuration.serializersModule.getContextualDescriptor(descriptor)
-        if (resolved == null) return mapping(emptyList())
+            ?: return mapping(emptyList())
         return schemaOf(resolved, depth + 1)
     }
 
@@ -262,9 +264,9 @@ internal class DescriptorSchemas(
     }
 
     private companion object {
-        const val SCHEMA: String = "\$schema"
-        const val DEFS: String = "\$defs"
-        const val REF: String = "\$ref"
+        const val SCHEMA: String = $$"$schema"
+        const val DEFS: String = $$"$defs"
+        const val REF: String = $$"$ref"
         const val TYPE: String = "type"
         const val OBJECT: String = "object"
         const val ARRAY: String = "array"

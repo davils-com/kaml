@@ -36,7 +36,8 @@ internal class ScalarValue private constructor(val text: String) {
             val type = Instances.typeOf(scalar)
             val truth = ("b" + (scalar.boolean() == true)).takeIf { type == JsonSchemaType.Boolean }
             val nothing = "z".takeIf { type == JsonSchemaType.Null }
-            return nothing ?: truth ?: "s" + scalar.value.length + ":" + scalar.value
+            val text = "s" + scalar.value.length + ":" + scalar.value
+            return nothing ?: truth ?: text
         }
 
         private fun numberText(number: InstanceNumber, text: String): String = when (number) {
