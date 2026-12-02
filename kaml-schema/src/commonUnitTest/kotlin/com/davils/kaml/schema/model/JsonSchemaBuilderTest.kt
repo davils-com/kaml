@@ -80,7 +80,7 @@ class JsonSchemaBuilderTest : FunSpec({
                     boolean()
                     nullable()
                 }
-                oneOf { reference("#/\$defs/shared") }
+                oneOf { reference($$"#/$defs/shared") }
                 anyOf { string() }
                 definition("shared") { string() }
                 keyword("x-requires-restart", yamlScalar(true))
@@ -158,7 +158,7 @@ class JsonSchemaBuilderTest : FunSpec({
 
         test("refuses typed and reserved keywords and keywords of the wrong shape") {
             codesOf { keyword("minimum", yamlScalar(1)) }.shouldContainExactly("kaml.schema.reserved-keyword")
-            codesOf { property("a") { keyword("\$ref", yamlScalar("#")) } }
+            codesOf { property("a") { keyword($$"$ref", yamlScalar("#")) } }
                 .shouldContainExactly("kaml.schema.reserved-keyword")
             codesOf { number { minimum = Double.NaN } }.shouldContainExactly("kaml.schema.invalid-keyword")
             codesOf { integer { multipleOf = 0L } }.shouldContainExactly("kaml.schema.invalid-keyword")

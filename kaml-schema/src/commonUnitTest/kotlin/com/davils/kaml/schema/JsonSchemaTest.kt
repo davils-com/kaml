@@ -79,8 +79,8 @@ class JsonSchemaTest : FunSpec({
             val schema = schemaOf($$"""{"$defs": {"p": {"minimum": 1}}, "$ref": "#/$defs/p"}""")
             val error = schema.validate(yaml("0")).errors.single()
 
-            error.keywordLocation.text shouldBe "/\$ref/minimum"
-            error.absoluteKeywordLocation shouldBe "kaml:/schema#/\$defs/p/minimum"
+            error.keywordLocation.text shouldBe $$"/$ref/minimum"
+            error.absoluteKeywordLocation shouldBe $$"kaml:/schema#/$defs/p/minimum"
         }
 
         test("compares numbers exactly") {

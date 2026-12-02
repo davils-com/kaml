@@ -49,16 +49,16 @@ private fun read(text: String, registry: JsonSchemaRegistry = JsonSchemaRegistry
 class IndexBuilderTest : FunSpec({
     context("identifiers") {
         test("reports an identifier that is no URI reference and keeps the base") {
-            val schema = read($$"""{"$id": "http://[bad", "type": "string"}""")
+            val schema = read($$"""{"$id": "https://[bad", "type": "string"}""")
 
             codesOf(JsonSchemaReading.Read(schema)).shouldContainExactly(INVALID_URI)
             schema.accepts("a") shouldBe true
         }
 
         test("refuses a reference that is no URI reference") {
-            val reading = reading($$"""{"$ref": "http://[bad"}""")
+            val reading = reading($$"""{"$ref": "https://[bad"}""")
 
-            reading.shouldBeInstanceOf<JsonSchemaReading.Unresolved>().references.shouldContainExactly("http://[bad")
+            reading.shouldBeInstanceOf<JsonSchemaReading.Unresolved>().references.shouldContainExactly("https://[bad")
         }
 
         test("follows a reference into a location no keyword holds") {
@@ -132,7 +132,7 @@ class IndexBuilderTest : FunSpec({
 
         test("report a meta-schema that is not given") {
             codesOf(reading(USING_META)).shouldContainExactly(META)
-            codesOf(reading($$"""{"$schema": "http://[bad"}""")).shouldContainExactly("http://[bad")
+            codesOf(reading($$"""{"$schema": "https://[bad"}""")).shouldContainExactly("https://[bad")
         }
     }
 })

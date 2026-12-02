@@ -118,7 +118,7 @@ class JsonSchemaNodeTest : FunSpec({
             schema.schema shouldBe "https://json-schema.org/draft/2020-12/schema"
             schema.anchor shouldBe "full"
             schema.dynamicAnchor shouldBe "meta"
-            schema.ref shouldBe "#/\$defs/base"
+            schema.ref shouldBe $$"#/$defs/base"
             schema.dynamicRef shouldBe "#meta"
             schema.comment shouldBe "note"
             schema.defs.keys
@@ -187,7 +187,7 @@ class JsonSchemaNodeTest : FunSpec({
                 .toList()
                 .shouldContainExactly("x-requires-restart", "definitions")
             schema.keyword("x-requires-restart") shouldBe yamlScalar(true)
-            schema.keywords.first() shouldBe "\$id"
+            schema.keywords.first() shouldBe $$"$id"
         }
 
         test("leaves out what the schema does not have") {

@@ -19,7 +19,7 @@ package com.davils.kaml.schema.index
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
-private const val BAD: String = "http://[bad"
+private const val BAD: String = "https://[bad"
 private const val BASE: String = "https://example.com/a/b.json"
 
 class UrisTest : FunSpec({

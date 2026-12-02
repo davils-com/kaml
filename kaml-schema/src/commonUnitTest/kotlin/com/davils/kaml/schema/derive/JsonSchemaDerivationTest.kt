@@ -25,6 +25,7 @@ import com.davils.kaml.schema.JsonSchemaRegistry
 import com.davils.kaml.schema.derive.fixture.Box
 import com.davils.kaml.schema.derive.fixture.Boxes
 import com.davils.kaml.schema.derive.fixture.Host
+import com.davils.kaml.schema.derive.fixture.Mode
 import com.davils.kaml.schema.derive.fixture.Numbers
 import com.davils.kaml.schema.derive.fixture.RESTART
 import com.davils.kaml.schema.derive.fixture.Restarts
@@ -49,9 +50,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlin.reflect.KClass
 
 private const val SHAPE: String = "com.davils.kaml.schema.derive.fixture.Shape"
-private const val SUBTYPES: Int = 3
+private val shapeSubtypes: List<KClass<out Shape>> = listOf(Shape.Circle::class, Shape.Square::class, Shape.Dot::class)
 private const val NUMBERS: String = "com.davils.kaml.schema.derive.fixture.Numbers"
 private const val BOX: String = "com.davils.kaml.schema.derive.fixture.Box"
 private const val DEPTH_LIMIT: Int = 2
@@ -73,7 +75,7 @@ class JsonSchemaDerivationTest : FunSpec({
 
         test("refers to a definition named after the serial name in draft 2020-12") {
             schema.schema shouldBe "https://json-schema.org/draft/2020-12/schema"
-            schema.ref shouldBe "#/\$defs/$SERVER_NAME"
+            schema.ref shouldBe $$"#/$defs/$$SERVER_NAME"
             server.types.shouldContainExactly(JsonSchemaType.Object)
             server.additionalProperties shouldBe JsonSchemaBoolean.FALSE
         }
@@ -113,7 +115,7 @@ class JsonSchemaDerivationTest : FunSpec({
                 .shouldBeInstanceOf<JsonSchemaObject>()
                 .enum
                 .orEmpty() shouldHaveSize 2
-            mode.enum shouldBe listOf(yamlScalar("Fast"), yamlScalar("Safe"))
+            mode.enum shouldBe listOf(yamlScalar(Mode.Fast.name), yamlScalar(Mode.Safe.name))
             parent.anyOf shouldHaveSize 2
             secret.types.shouldContainExactly(JsonSchemaType.String)
         }
@@ -172,7 +174,7 @@ class JsonSchemaDerivationTest : FunSpec({
             val shape = schema.definition(SHAPE)
             val compiled = compiled(schema)
 
-            shape.oneOf shouldHaveSize SUBTYPES
+            shape.oneOf shouldHaveSize shapeSubtypes.size
             compiled.validate(yaml("{type: circle, radius: 1.5}")).isValid shouldBe true
             compiled.validate(yaml("{type: dot}")).isValid shouldBe true
             compiled.validate(yaml("{type: square, side: 2, corners: [{type: dot}]}")).isValid shouldBe true
@@ -187,7 +189,7 @@ class JsonSchemaDerivationTest : FunSpec({
             compiled(wrapped).validate(yaml("{circle: {radius: 1}}")).isValid shouldBe true
             compiled(wrapped).validate(yaml("{circle: {radius: 1}, dot: {}}")).isValid shouldBe false
             compiled(tagged).validate(yaml("!circle {radius: 1}")).isValid shouldBe true
-            tagged.definition(SHAPE).anyOf shouldHaveSize SUBTYPES
+            tagged.definition(SHAPE).anyOf shouldHaveSize shapeSubtypes.size
         }
 
         test("uses the registered subtypes and contextual serializers of the module") {
@@ -229,7 +231,7 @@ class JsonSchemaDerivationTest : FunSpec({
             }
             val reserved = object : JsonSchemaExtension {
                 override fun classKeywords(descriptor: SerialDescriptor): Map<String, YamlNode> =
-                    mapOf("\$id" to yamlScalar("x"))
+                    mapOf($$"$id" to yamlScalar("x"))
             }
             val wrongShape = object : JsonSchemaExtension {
                 override fun propertyKeywords(property: JsonSchemaProperty): Map<String, YamlNode> =
@@ -239,7 +241,7 @@ class JsonSchemaDerivationTest : FunSpec({
             shouldThrow<IllegalArgumentException> { jsonSchemaOf<Server>(extension = conflicting) }
             shouldThrow<IllegalArgumentException> { jsonSchemaOf<Server>(extension = reserved) }
             shouldThrow<IllegalArgumentException> { jsonSchemaOf<Server>(extension = wrongShape) }
-            JsonSchemaExtension.None.classKeywords(Int.serializer().descriptor) shouldBe emptyMap()
+            JsonSchemaExtension.classKeywords(Int.serializer().descriptor) shouldBe emptyMap()
         }
 
         test("refuse a schema past its limits") {

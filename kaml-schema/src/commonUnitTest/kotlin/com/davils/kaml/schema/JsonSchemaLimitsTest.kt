@@ -66,15 +66,15 @@ private fun outcomeOf(registry: JsonSchemaRegistry, schema: String, instance: St
 
 private fun lowestPassing(check: (Int) -> Boolean): Int = (1..SEARCH_CEILING).first(check)
 
-private fun nestedItems(depth: Int): String = """{"items": """.repeat(depth) + "true" + "}".repeat(depth)
+private fun nestedItems(): String = """{"items": """.repeat(NESTING) + "true" + "}".repeat(NESTING)
 
-private fun nestedArray(depth: Int): String = "[".repeat(depth) + "]".repeat(depth)
+private fun arrayBeyondNesting(): String = "[".repeat(NESTING + 1) + "]".repeat(NESTING + 1)
 
-private fun referenceChain(length: Int): String {
-    val definitions = (0 until length).joinToString(", ") { index ->
+private fun referenceChain(): String {
+    val definitions = (0 until CHAIN_LENGTH).joinToString(", ") { index ->
         $$""""d$$index": {"$ref": "#/$defs/d$${index + 1}"}"""
     }
-    return $$"""{"$ref": "#/$defs/d0", "$defs": {$$definitions, "d$$length": {"type": "integer"}}}"""
+    return $$"""{"$ref": "#/$defs/d0", "$defs": {$$definitions, "d$$CHAIN_LENGTH": {"type": "integer"}}}"""
 }
 
 class JsonSchemaLimitsTest : FunSpec({
@@ -122,7 +122,7 @@ class JsonSchemaLimitsTest : FunSpec({
         }
 
         test("refuses a schema past its depth limit and reads one at it") {
-            val schema = nestedItems(NESTING)
+            val schema = nestedItems()
             val depth = yaml(schema).depth
 
             codesOf(registryWith { maximumSchemaDepth = depth }.parse(schema)).shouldBeEmpty()
@@ -183,8 +183,8 @@ class JsonSchemaLimitsTest : FunSpec({
 
     context("validation") {
         test("stops at its depth limit") {
-            val schema = nestedItems(NESTING)
-            val instance = nestedArray(NESTING + 1)
+            val schema = nestedItems()
+            val instance = arrayBeyondNesting()
             val depth = lowestPassing { limit ->
                 outcomeOf(
                     registry = registryWith { maximumEvaluationDepth = limit },
@@ -201,7 +201,7 @@ class JsonSchemaLimitsTest : FunSpec({
         }
 
         test("stops after its reference hops and on a reference to itself") {
-            val schema = referenceChain(CHAIN_LENGTH)
+            val schema = referenceChain()
 
             outcomeOf(
                 registry = registryWith { maximumReferenceHops = CHAIN_LENGTH + 1 },

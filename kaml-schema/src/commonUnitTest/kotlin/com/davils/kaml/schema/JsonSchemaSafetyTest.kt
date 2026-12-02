@@ -43,9 +43,9 @@ private const val PIECES: Int = 24
 private const val SECRET: String = "s3cr3t-value"
 
 private val schemaPieces: List<String> = listOf(
-    "{", "}", "[", "]", ",", ":", " ", "\"type\"", "\"string\"", "\"\$ref\"", "\"#\"", "\"items\"", "\"not\"",
+    "{", "}", "[", "]", ",", ":", " ", "\"type\"", "\"string\"", $$"\"$ref\"", "\"#\"", "\"items\"", "\"not\"",
     "\"pattern\"", "\"(a|b)*\"", "\"minimum\"", "1e999", "-0.5", "\"properties\"", "\"anyOf\"", "true", "false",
-    "\"\$defs\"", "\"\$dynamicRef\"", "\"#x\"", "\"\$dynamicAnchor\"", "\"x\"", "\"uniqueItems\"", "null",
+    $$"\"$defs\"", $$"\"$dynamicRef\"", "\"#x\"", $$"\"$dynamicAnchor\"", "\"x\"", "\"uniqueItems\"", "null",
 )
 
 class JsonSchemaSafetyTest : FunSpec({

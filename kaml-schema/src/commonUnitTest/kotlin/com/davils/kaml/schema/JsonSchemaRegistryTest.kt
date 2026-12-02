@@ -68,8 +68,8 @@ class JsonSchemaRegistryTest : FunSpec({
             val reading = JsonSchemaRegistry.Default.parse(REFERENCING_COMMON)
             val local = JsonSchemaRegistry.Default.parse($$"""{"$ref": "#/$defs/missing"}""")
 
-            (reading as JsonSchemaReading.Unresolved).references.shouldContainExactly("$COMMON#/\$defs/port")
-            (local as JsonSchemaReading.Unresolved).references.shouldContainExactly("kaml:/schema#/\$defs/missing")
+            (reading as JsonSchemaReading.Unresolved).references.shouldContainExactly($$"$$COMMON#/$defs/port")
+            (local as JsonSchemaReading.Unresolved).references.shouldContainExactly($$"kaml:/schema#/$defs/missing")
             reading.toString() shouldContain "Unresolved"
         }
 
@@ -146,7 +146,7 @@ class JsonSchemaRegistryTest : FunSpec({
         }
 
         test("upgrades a meta-schema that is referenced as a schema too") {
-            val meta = DRAFT_2020_META + """, "type": "integer"}"""
+            val meta = """$DRAFT_2020_META, "type": "integer"}"""
             val loader = RecordingLoader(mapOf(META to meta))
             val registry = jsonSchemaRegistry { this.loader = loader }
             val reading = registry.load(yaml($$"""{"$schema": "$$META", "$ref": "$$META"}"""))

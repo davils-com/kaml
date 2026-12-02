@@ -119,7 +119,7 @@ class JsonSchemaEdgeTest : FunSpec({
         }
 
         test("derives an object and a sealed type without subtypes") {
-            jsonSchemaOf(Shape.Dot.serializer().descriptor).ref shouldBe "#/\$defs/dot"
+            jsonSchemaOf(Shape.Dot.serializer().descriptor).ref shouldBe $$"#/$defs/dot"
             jsonSchemaOf<Empty>().defs.values.single() shouldBe JsonSchemaBoolean.FALSE
         }
     }

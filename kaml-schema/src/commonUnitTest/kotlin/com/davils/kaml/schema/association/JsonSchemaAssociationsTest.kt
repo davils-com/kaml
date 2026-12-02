@@ -81,7 +81,7 @@ class JsonSchemaAssociationsTest : FunSpec({
             val text = listOf(
                 "",
                 "# a comment",
-                "#  yaml-language-server :  ${'$'}schema=kaml:/inline  trailing",
+                $$"#  yaml-language-server :  $schema=kaml:/inline  trailing",
                 "key: value",
             ).joinToString(separator = "\n")
 
@@ -89,10 +89,10 @@ class JsonSchemaAssociationsTest : FunSpec({
         }
 
         test("count only among the leading comments") {
-            associations.schemaFor(path = APP, text = "key: 1\n# yaml-language-server: \$schema=kaml:/late") shouldBe
+            associations.schemaFor(path = APP, text = $$"key: 1\n# yaml-language-server: $schema=kaml:/late") shouldBe
                 CONFIG
-            associations.schemaFor(path = APP, text = "# yaml-language-server: \$schema=") shouldBe CONFIG
-            associations.schemaFor(path = APP, text = "# yaml-language-server \$schema=kaml:/x") shouldBe CONFIG
+            associations.schemaFor(path = APP, text = $$"# yaml-language-server: $schema=") shouldBe CONFIG
+            associations.schemaFor(path = APP, text = $$"# yaml-language-server $schema=kaml:/x") shouldBe CONFIG
             associations.schemaFor(path = APP, text = "# yaml-language-server: schema=kaml:/x") shouldBe CONFIG
             associations.schemaFor(path = APP, text = "# other") shouldBe CONFIG
         }

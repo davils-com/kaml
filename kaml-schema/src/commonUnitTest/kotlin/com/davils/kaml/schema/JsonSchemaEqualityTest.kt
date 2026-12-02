@@ -58,7 +58,7 @@ class JsonSchemaEqualityTest : FunSpec({
                 jsonSchema {},
             )
 
-            values.forEach { value -> value.equals(OTHER) shouldBe false }
+            values.forEach { value -> (value == OTHER) shouldBe false }
             JsonSchemaBoolean.TRUE shouldNotBe JsonSchemaBoolean.FALSE
             jsonSchema {} shouldBe jsonSchema {}
             jsonSchema {}.hashCode() shouldBe jsonSchema {}.hashCode()
@@ -102,7 +102,7 @@ class JsonSchemaEqualityTest : FunSpec({
 })
 
 private fun shouldThrowReserved() {
-    val exception = shouldThrow<ValidationException> { jsonSchema { keyword("\$comment2", yaml("1")) } }
+    val exception = shouldThrow<ValidationException> { jsonSchema { keyword($$"$comment2", yaml("1")) } }
 
     val violation = exception.report.violations.single()
 

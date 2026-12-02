@@ -25,11 +25,11 @@ package com.davils.kaml.schema.conformance.fixture
 
 internal val remoteDocuments: List<Pair<String, String>> = listOf(
     "http://localhost:1234/baseUriChange/folderInteger.json" to
-        $$"""{"type": "integer"}""",
+        """{"type": "integer"}""",
     "http://localhost:1234/baseUriChangeFolder/folderInteger.json" to
-        $$"""{"type": "integer"}""",
+        """{"type": "integer"}""",
     "http://localhost:1234/baseUriChangeFolderInSubschema/folderInteger.json" to
-        $$"""{"type": "integer"}""",
+        """{"type": "integer"}""",
     "http://localhost:1234/draft2019-09/baseUriChange/folderInteger.json" to
         $$"""{"$schema": "https://json-schema.org/draft/2019-09/schema", "type": "integer"}""",
     "http://localhost:1234/draft2019-09/baseUriChangeFolder/folderInteger.json" to
@@ -125,9 +125,9 @@ internal val remoteDocuments: List<Pair<String, String>> = listOf(
     "http://localhost:1234/draft7/subSchemas.json" to
         $$"""{"definitions": {"integer": {"type": "integer"}, "refToInteger": {"$ref": "#/definitions/integer"}}}""",
     "http://localhost:1234/integer.json" to
-        $$"""{"type": "integer"}""",
+        """{"type": "integer"}""",
     "http://localhost:1234/nested/foo-ref-string.json" to
         $$"""{"type": "object", "properties": {"foo": {"$ref": "string.json"}}}""",
     "http://localhost:1234/nested/string.json" to
-        $$"""{"type": "string"}""",
+        """{"type": "string"}""",
 )
