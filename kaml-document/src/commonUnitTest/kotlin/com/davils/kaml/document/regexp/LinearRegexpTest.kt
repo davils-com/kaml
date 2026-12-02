@@ -50,7 +50,7 @@ private val valid: List<String> = listOf(
     """\uD83D\uDE00""", """\uD83Dx\uDE00""", """\uD83D\u0041""", """\/""", """\^\$\.\*""", """\p{L}""",
     """\p{Letter}""", """\P{Lu}""", """\p{gc=Nd}""", """\p{General_Category=Lowercase_Letter}""", """\p{digit}""",
     """\p{Any}""", """\p{ASCII}""", """\p{LC}""", ".", "😀", "[😀-😂]", """\0a""", """\0/""", """\cj""",
-    "(?<${'$'}a>x)", "(?<a1>x)", """\uD83D\uE000""",
+    $$"(?<$a>x)", "(?<a1>x)", """\uD83D\uE000""",
 )
 
 private val invalid: List<String> = listOf(

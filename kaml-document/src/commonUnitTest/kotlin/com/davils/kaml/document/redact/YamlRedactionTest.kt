@@ -79,7 +79,7 @@ private val redaction = yamlRedaction {
 }
 
 private val representable: List<String> =
-    HostileFragments.all - listOf(HostileFragments.LONE_HIGH_SURROGATE, HostileFragments.LONE_LOW_SURROGATE)
+    HostileFragments.all - setOf(HostileFragments.LONE_HIGH_SURROGATE, HostileFragments.LONE_LOW_SURROGATE)
 
 private val secrets: Arb<String> = Arb.list(Arb.element(representable), 0..16).map { pieces ->
     MARKER + pieces.joinToString("") + MARKER
@@ -518,7 +518,7 @@ class YamlRedactionTest : FunSpec({
 
             refused shouldBe YamlRedactionResult.Refused(YamlRedactionRefusal.InvalidDocument)
             refused.hashCode() shouldBe YamlRedactionRefusal.InvalidDocument.hashCode()
-            refused.equals(YamlRedactionResult.Refused(YamlRedactionRefusal.LimitExceeded)) shouldBe false
+            (refused == YamlRedactionResult.Refused(YamlRedactionRefusal.LimitExceeded)) shouldBe false
             refused.equals(YamlRedactionRefusal.InvalidDocument) shouldBe false
         }
     }

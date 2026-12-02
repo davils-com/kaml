@@ -295,7 +295,7 @@ class JsonPathLimitsTest : FunSpec({
         test("never makes a query throw anything but a limit") {
             val tight = limits { maximumQuerySteps = TIGHT_BUDGET }
             checkAll(expressions) { expression ->
-                val path = JsonPath.parseOrNull("$" + expression, tight)
+                val path = JsonPath.parseOrNull("$$expression", tight)
                 val failure = path?.let { runCatching { it.query(document) }.exceptionOrNull() }
                 (failure == null || failure is YamlDocumentLimitException) shouldBe true
             }
