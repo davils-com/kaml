@@ -58,7 +58,14 @@ internal class RedactionEdits(
         val replaced = covered.ranges.map { range -> TextEdit(range, quoted) }
         val scalars = walk.scalars.mapNotNull(::scalarEdit)
         val rewritten = Coverage(scalars.map(TextEdit::range))
-        val edits = replaced + tagEdits() + scalars + commentEdits(rewritten) + aliasEdits() + anchoredKeyEdits(walk)
+        val edits = buildList {
+            addAll(replaced)
+            addAll(tagEdits())
+            addAll(scalars)
+            addAll(commentEdits(rewritten))
+            addAll(aliasEdits())
+            addAll(anchoredKeyEdits(walk))
+        }
         return edits.sortedBy { edit -> edit.range.start }
     }
 

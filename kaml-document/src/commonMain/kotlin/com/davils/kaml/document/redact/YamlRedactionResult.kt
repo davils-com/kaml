@@ -54,17 +54,10 @@ public sealed interface YamlRedactionResult {
     /**
      * The tree was refused and nothing was redacted.
      *
-     * @param reason why the tree was refused.
+     * @property reason why the tree was refused.
      * @since 1.0.0
      */
-    public class Refused(reason: YamlRedactionRefusal) : YamlRedactionResult {
-        /**
-         * Why the tree was refused.
-         *
-         * @since 1.0.0
-         */
-        public val reason: YamlRedactionRefusal = reason
-
+    public class Refused(public val reason: YamlRedactionRefusal) : YamlRedactionResult {
         /**
          * Returns whether [other] refuses for the same reason.
          *

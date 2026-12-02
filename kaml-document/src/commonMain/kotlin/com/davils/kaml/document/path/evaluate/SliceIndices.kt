@@ -32,8 +32,10 @@ internal object SliceIndices {
 
     private class Bounds(slice: PathSelector.Slice, step: Long, length: Long) {
         private val isForward = step > 0
-        private val defaultStart = 0L.takeIf { isForward } ?: length - 1
-        private val defaultEnd = length.takeIf { isForward } ?: -length - 1
+        private val lastIndex = length - 1
+        private val beforeFirst = -length - 1
+        private val defaultStart = 0L.takeIf { isForward } ?: lastIndex
+        private val defaultEnd = length.takeIf { isForward } ?: beforeFirst
         private val start = normalized(slice.start ?: defaultStart, length)
         private val end = normalized(slice.end ?: defaultEnd, length)
         private val lower: Long = clamped(forward = start, backward = end, length = length)

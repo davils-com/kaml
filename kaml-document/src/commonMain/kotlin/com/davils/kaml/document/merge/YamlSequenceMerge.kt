@@ -62,17 +62,10 @@ public sealed interface YamlSequenceMerge {
      * takes time in proportion to the items times the logarithm of their number, not to their product, also when the
      * hash codes of the identities collide.
      *
-     * @param key the name of the member that identifies an item; must not be blank.
+     * @property key the name of the member that identifies an item; must not be blank.
      * @since 1.0.0
      */
-    public class ByKey(key: String) : YamlSequenceMerge {
-        /**
-         * The name of the member that identifies an item; must not be blank.
-         *
-         * @since 1.0.0
-         */
-        public val key: String = key
-
+    public class ByKey(public val key: String) : YamlSequenceMerge {
         /**
          * Returns whether [other] merges by the same key.
          *

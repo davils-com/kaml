@@ -60,7 +60,7 @@ internal class RegexpParser(pattern: String, private val maximumDepth: Int, priv
         val upper = upperBound(least)
         cursor.expect('}')
         val most = upper ?: least
-        cursor.require(most >= least && most <= maximumRepeat)
+        cursor.require(most in least..maximumRepeat)
         return RegexpNode.Repeat(atom, least = least, most = upper)
     }
 

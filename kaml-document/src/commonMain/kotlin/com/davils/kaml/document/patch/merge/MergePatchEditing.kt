@@ -58,7 +58,7 @@ internal class MergePatchEditing(
     private fun bounded(patch: YamlNode, root: YamlNode): JsonPatchEdit = try {
         val expected = expectation.merged(root, patch)
         finished(Edits(root).merged(tree, Place(JsonPointer.ROOT, root), patch), expected)
-    } catch (expected: YamlDocumentLimitException) {
+    } catch (_: YamlDocumentLimitException) {
         JsonPatchEdit.Failed(0, JsonPatchRefusal.LimitExceeded)
     }
 

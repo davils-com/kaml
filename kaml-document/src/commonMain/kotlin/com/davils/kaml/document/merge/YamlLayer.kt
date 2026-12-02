@@ -24,17 +24,10 @@ import com.davils.kore.core.text.SafeText
  * One layer of a merge: a named node graph, such as the defaults, the settings of a site or those of a host.
  *
  * @property name the name of the layer, which [YamlMerged.originOf] reports for the values it contributes.
- * @param node the root of the graph of the layer.
+ * @property node the root of the graph of the layer.
  * @since 1.0.0
  */
-public class YamlLayer(public val name: String, node: YamlNode) {
-    /**
-     * The root of the graph of the layer.
-     *
-     * @since 1.0.0
-     */
-    public val node: YamlNode = node
-
+public class YamlLayer(public val name: String, public val node: YamlNode) {
     /**
      * Returns whether [other] is a layer with the same name and an equal graph.
      *

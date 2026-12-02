@@ -77,17 +77,10 @@ public sealed interface JsonPatchEdit {
      * A change failed, so the tree was not edited.
      *
      * @property index the index of the operation that failed, from zero; `0` for a merge patch.
-     * @param reason why it failed.
+     * @property reason why it failed.
      * @since 1.0.0
      */
-    public class Failed(public val index: Int, reason: JsonPatchRefusal) : JsonPatchEdit {
-        /**
-         * Why it failed.
-         *
-         * @since 1.0.0
-         */
-        public val reason: JsonPatchRefusal = reason
-
+    public class Failed(public val index: Int, public val reason: JsonPatchRefusal) : JsonPatchEdit {
         /**
          * Returns whether [other] is a failure of the same change for the same reason.
          *

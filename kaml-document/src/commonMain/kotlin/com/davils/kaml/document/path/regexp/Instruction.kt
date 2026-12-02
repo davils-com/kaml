@@ -17,23 +17,13 @@
 package com.davils.kaml.document.path.regexp
 
 internal sealed interface Instruction {
-    class Consume(set: CharSet) : Instruction {
-        val set: CharSet = set
-    }
+    class Consume(val set: CharSet) : Instruction
 
-    class Split(first: Int, second: Int) : Instruction {
-        var first: Int = first
+    class Split(var first: Int, var second: Int) : Instruction
 
-        var second: Int = second
-    }
+    class Jump(var target: Int) : Instruction
 
-    class Jump(target: Int) : Instruction {
-        var target: Int = target
-    }
-
-    class Assert(kind: RegexpAssertion) : Instruction {
-        val kind: RegexpAssertion = kind
-    }
+    class Assert(val kind: RegexpAssertion) : Instruction
 
     object Match : Instruction
 }

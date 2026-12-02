@@ -20,13 +20,13 @@ import com.davils.kaml.core.node.YamlNode
 
 internal class NodeSet(private val ordinalOf: (YamlNode) -> Int) {
     private val members = HashSet<Int>()
-    private val found = ArrayList<YamlNode>()
 
-    val nodes: List<YamlNode> get() = found
+    val nodes: List<YamlNode>
+        field = ArrayList<YamlNode>()
 
     fun add(node: YamlNode): Boolean {
         val isNew = members.add(ordinalOf(node))
-        if (isNew) found.add(node)
+        if (isNew) nodes.add(node)
         return isNew
     }
 

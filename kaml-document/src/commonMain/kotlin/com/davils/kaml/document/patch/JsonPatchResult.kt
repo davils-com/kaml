@@ -29,18 +29,11 @@ public sealed interface JsonPatchResult {
     /**
      * Every operation was applied.
      *
-     * @param node the root of the patched graph; the original graph is unchanged and shares the nodes the patch
+     * @property node the root of the patched graph; the original graph is unchanged and shares the nodes the patch
      * did not touch.
      * @since 1.0.0
      */
-    public class Applied(node: YamlNode) : JsonPatchResult {
-        /**
-         * The root of the patched graph; the original graph is unchanged and shares the nodes the patch did not touch.
-         *
-         * @since 1.0.0
-         */
-        public val node: YamlNode = node
-
+    public class Applied(public val node: YamlNode) : JsonPatchResult {
         /**
          * Returns whether [other] is a result with an equal graph.
          *
@@ -71,17 +64,10 @@ public sealed interface JsonPatchResult {
      * An operation failed, so nothing was changed.
      *
      * @property index the index of the operation that failed, from zero.
-     * @param reason why it failed.
+     * @property reason why it failed.
      * @since 1.0.0
      */
-    public class Failed(public val index: Int, reason: JsonPatchRefusal) : JsonPatchResult {
-        /**
-         * Why it failed.
-         *
-         * @since 1.0.0
-         */
-        public val reason: JsonPatchRefusal = reason
-
+    public class Failed(public val index: Int, public val reason: JsonPatchRefusal) : JsonPatchResult {
         /**
          * Returns whether [other] is a failure of the same operation for the same reason.
          *

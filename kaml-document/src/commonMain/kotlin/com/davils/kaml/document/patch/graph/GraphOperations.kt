@@ -40,7 +40,7 @@ internal class GraphOperations(limits: YamlLimits) {
 
     fun applied(operation: JsonPatchOperation, root: YamlNode): GraphStep = try {
         unchecked(operation, root)
-    } catch (expected: YamlDocumentLimitException) {
+    } catch (_: YamlDocumentLimitException) {
         GraphStep.Refused(JsonPatchRefusal.LimitExceeded)
     }
 

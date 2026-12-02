@@ -42,17 +42,10 @@ public sealed interface JsonPatchOperation {
      * replaces the member of a mapping. Adding at the root replaces the whole document.
      *
      * @property path the location to add at.
-     * @param value the value to add.
+     * @property value the value to add.
      * @since 1.0.0
      */
-    public class Add(override val path: JsonPointer, value: YamlNode) : JsonPatchOperation {
-        /**
-         * The value to add.
-         *
-         * @since 1.0.0
-         */
-        public val value: YamlNode = value
-
+    public class Add(override val path: JsonPointer, public val value: YamlNode) : JsonPatchOperation {
         /**
          * Returns whether [other] adds an equal value at the same location.
          *
@@ -82,12 +75,10 @@ public sealed interface JsonPatchOperation {
     /**
      * Removes the node at [path].
      *
-     * @param path the location to remove.
+     * @property path the location to remove.
      * @since 1.0.0
      */
-    public class Remove(path: JsonPointer) : JsonPatchOperation {
-        override val path: JsonPointer = path
-
+    public class Remove(override val path: JsonPointer) : JsonPatchOperation {
         /**
          * Returns whether [other] removes the same location.
          *
@@ -118,17 +109,10 @@ public sealed interface JsonPatchOperation {
      * Replaces the node at [path], which must exist, with [value].
      *
      * @property path the location to replace.
-     * @param value the new value.
+     * @property value the new value.
      * @since 1.0.0
      */
-    public class Replace(override val path: JsonPointer, value: YamlNode) : JsonPatchOperation {
-        /**
-         * The new value.
-         *
-         * @since 1.0.0
-         */
-        public val value: YamlNode = value
-
+    public class Replace(override val path: JsonPointer, public val value: YamlNode) : JsonPatchOperation {
         /**
          * Returns whether [other] replaces the same location with an equal value.
          *
@@ -158,18 +142,11 @@ public sealed interface JsonPatchOperation {
     /**
      * Removes the node at [from] and adds it at [path], which must not lie below [from].
      *
-     * @param from the location to move from.
+     * @property from the location to move from.
      * @property path the location to move to.
      * @since 1.0.0
      */
-    public class Move(from: JsonPointer, override val path: JsonPointer) : JsonPatchOperation {
-        /**
-         * The location to move from.
-         *
-         * @since 1.0.0
-         */
-        public val from: JsonPointer = from
-
+    public class Move(public val from: JsonPointer, override val path: JsonPointer) : JsonPatchOperation {
         /**
          * Returns whether [other] moves between the same locations.
          *
@@ -202,18 +179,11 @@ public sealed interface JsonPatchOperation {
      * The copy shares the nodes of its source, but counts with all of them against
      * [com.davils.kaml.core.limit.YamlLimits.maximumNodes], so repeated copies cannot grow a graph without bound.
      *
-     * @param from the location to copy from.
+     * @property from the location to copy from.
      * @property path the location to copy to.
      * @since 1.0.0
      */
-    public class Copy(from: JsonPointer, override val path: JsonPointer) : JsonPatchOperation {
-        /**
-         * The location to copy from.
-         *
-         * @since 1.0.0
-         */
-        public val from: JsonPointer = from
-
+    public class Copy(public val from: JsonPointer, override val path: JsonPointer) : JsonPatchOperation {
         /**
          * Returns whether [other] copies between the same locations.
          *
@@ -247,17 +217,10 @@ public sealed interface JsonPatchOperation {
      * `9007199254740992`, while `1` equals `1.0`.
      *
      * @property path the location to test.
-     * @param value the value the node must equal.
+     * @property value the value the node must equal.
      * @since 1.0.0
      */
-    public class Test(override val path: JsonPointer, value: YamlNode) : JsonPatchOperation {
-        /**
-         * The value the node must equal.
-         *
-         * @since 1.0.0
-         */
-        public val value: YamlNode = value
-
+    public class Test(override val path: JsonPointer, public val value: YamlNode) : JsonPatchOperation {
         /**
          * Returns whether [other] tests the same location for an equal value.
          *

@@ -57,7 +57,7 @@ internal class SyntaxEdits(
 
     private fun bounded(edit: () -> SyntaxStep): SyntaxStep = try {
         edit()
-    } catch (expected: IllegalStateException) {
+    } catch (_: IllegalStateException) {
         SyntaxStep.Refused(JsonPatchRefusal.LimitExceeded)
     }
 

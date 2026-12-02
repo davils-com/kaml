@@ -19,12 +19,11 @@ package com.davils.kaml.document.path.evaluate
 import com.davils.kaml.document.YamlDocumentLimitException
 
 internal class Results(private val maximum: Int) {
-    private val matches = ArrayList<PathMatch>()
-
-    val all: List<PathMatch> get() = matches
+    val all: List<PathMatch>
+        field = ArrayList<PathMatch>()
 
     fun add(match: PathMatch) {
-        if (matches.size >= maximum) throw YamlDocumentLimitException("maximumQueryResults")
-        matches.add(match)
+        if (all.size >= maximum) throw YamlDocumentLimitException("maximumQueryResults")
+        all.add(match)
     }
 }

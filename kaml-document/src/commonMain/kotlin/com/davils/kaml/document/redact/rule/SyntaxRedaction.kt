@@ -41,7 +41,7 @@ internal class SyntaxRedaction(private val rules: RedactionRules) {
     private fun bounded(tree: YamlSyntaxTree, stream: YamlStream): YamlRedactionResult = try {
         planned(tree, stream)?.let { edits -> verified(tree, edits) }
             ?: undecidable
-    } catch (expected: YamlDocumentLimitException) {
+    } catch (_: YamlDocumentLimitException) {
         YamlRedactionResult.Refused(YamlRedactionRefusal.LimitExceeded)
     }
 
@@ -51,7 +51,11 @@ internal class SyntaxRedaction(private val rules: RedactionRules) {
         val walk = SyntaxWalk(tree, budget, rules.limits.maximumDepth)
         val graphNodes = targets.graphNodes(stream, walk) ?: return null
         val dropped = DroppedEntries(tree = tree, stream = stream, walk = walk, budget = budget)
-        val firstNodes = graphNodes + targets.keyedNodes(walk) + dropped.nodes
+        val firstNodes = buildList {
+            addAll(graphNodes)
+            addAll(targets.keyedNodes(walk))
+            addAll(dropped.nodes)
+        }
         val first = Coverage(firstNodes.map(ContentRanges::of))
         val nodes = firstNodes + targets.duplicateNodes(walk, first)
         val covered = Coverage(nodes.map(ContentRanges::of))
@@ -64,7 +68,7 @@ internal class SyntaxRedaction(private val rules: RedactionRules) {
         val redacted = tree.edit(edits)
         val isComposed = redacted.compose() is YamlParseResult.Parsed
         YamlRedactionResult.Redacted(edits, redacted).takeIf { isComposed } ?: undecidable
-    } catch (expected: IllegalArgumentException) {
+    } catch (_: IllegalArgumentException) {
         undecidable
     }
 }

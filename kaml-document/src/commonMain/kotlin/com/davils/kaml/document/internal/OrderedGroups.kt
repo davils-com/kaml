@@ -23,37 +23,36 @@ import com.davils.kore.core.collection.OrderedIndex
 
 internal class OrderedGroups<K : Comparable<K>, V> {
     private val index = OrderedIndex<K>()
-    private val keyList = ArrayList<K>()
-    private val groups = ArrayList<MutableList<V>>()
 
-    val size: Int get() = groups.size
+    val keys: List<K>
+        field = ArrayList<K>()
 
-    val keys: List<K> get() = keyList
+    val values: List<List<V>>
+        field = ArrayList<MutableList<V>>()
 
-    val values: List<List<V>> get() = groups
+    val size: Int get() = values.size
 
     fun add(key: K, value: V) {
         val ordinal = index.ordinalFor(key)
-        if (ordinal == groups.size) {
-            keyList.add(key)
-            groups.add(ArrayList())
+        if (ordinal == values.size) {
+            keys.add(key)
+            values.add(ArrayList())
         }
-        groups[ordinal].add(value)
+        values[ordinal].add(value)
     }
 
-    operator fun get(key: K): List<V>? = index.ordinalOf(key)?.let(groups::get)
+    operator fun get(key: K): List<V>? = index.ordinalOf(key)?.let(values::get)
 
     fun firstOf(key: K?): V? {
         val ordinal = key?.let(index::ordinalOf) ?: return null
-        return groups[ordinal].first()
+        return values[ordinal].first()
     }
 
     operator fun contains(key: K): Boolean = index.ordinalOf(key) != null
 
-    fun all(predicate: (K, List<V>) -> Boolean): Boolean =
-        keyList.indices.all { at -> predicate(keyList[at], groups[at]) }
+    fun all(predicate: (K, List<V>) -> Boolean): Boolean = keys.indices.all { at -> predicate(keys[at], values[at]) }
 
     fun forEach(action: (K, List<V>) -> Unit) {
-        keyList.forEachIndexed { at, key -> action(key, groups[at]) }
+        keys.forEachIndexed { at, key -> action(key, values[at]) }
     }
 }

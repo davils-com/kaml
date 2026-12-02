@@ -19,7 +19,11 @@ package com.davils.kaml.document.path.parse
 import com.davils.kaml.document.path.filter.ComparisonOperator
 import com.davils.kaml.document.path.filter.FilterExpression
 
-private val logicalOperators: List<String> = ComparisonOperator.entries.map(ComparisonOperator::symbol) + "&&" + "||"
+private val logicalOperators: List<String> = buildList {
+    addAll(ComparisonOperator.entries.map(ComparisonOperator::symbol))
+    add("&&")
+    add("||")
+}
 
 internal class FilterParser(
     private val cursor: PathCursor,

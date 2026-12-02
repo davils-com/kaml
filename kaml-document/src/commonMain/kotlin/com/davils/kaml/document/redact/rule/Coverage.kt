@@ -23,7 +23,8 @@ internal class Coverage(targets: List<TextRange>) {
 
     fun contains(range: TextRange): Boolean {
         val index = ranges.binarySearch { candidate -> candidate.start.compareTo(range.start) }
-        val position = index.takeIf { it >= 0 } ?: -index - 2
+        val preceding = -index - 2
+        val position = index.takeIf { it >= 0 } ?: preceding
         val candidate = ranges.getOrNull(position)
         return candidate != null && candidate.start <= range.start && range.end <= candidate.end
     }

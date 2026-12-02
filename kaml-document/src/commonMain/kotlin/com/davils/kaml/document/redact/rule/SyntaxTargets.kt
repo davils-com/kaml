@@ -42,7 +42,7 @@ internal class SyntaxTargets(private val rules: RedactionRules, private val budg
         }
         val known = ranges.filterNotNull()
         val nonEmpty = known.filter { range -> !range.isEmpty }
-        val nodes = nonEmpty.map(walk.nodes::firstOf).filterNotNull()
+        val nodes = nonEmpty.mapNotNull(walk.nodes::firstOf)
         return nodes.takeIf { known.size == ranges.size && nodes.size == nonEmpty.size }
     }
 

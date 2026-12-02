@@ -28,17 +28,10 @@ public sealed interface RegexpCompilation {
     /**
      * The pattern compiled to [regexp].
      *
-     * @param regexp the compiled pattern.
+     * @property regexp the compiled pattern.
      * @since 1.1.0
      */
-    public class Compiled internal constructor(regexp: LinearRegexp) : RegexpCompilation {
-        /**
-         * The compiled pattern.
-         *
-         * @since 1.1.0
-         */
-        public val regexp: LinearRegexp = regexp
-
+    public class Compiled internal constructor(public val regexp: LinearRegexp) : RegexpCompilation {
         /**
          * Returns a short description that never shows the pattern.
          *

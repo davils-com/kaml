@@ -27,17 +27,10 @@ public sealed interface JsonPatchReading {
     /**
      * Every operation is valid.
      *
-     * @param patch the patch that was read.
+     * @property patch the patch that was read.
      * @since 1.0.0
      */
-    public class Read(patch: JsonPatch) : JsonPatchReading {
-        /**
-         * The patch that was read.
-         *
-         * @since 1.0.0
-         */
-        public val patch: JsonPatch = patch
-
+    public class Read(public val patch: JsonPatch) : JsonPatchReading {
         /**
          * Returns whether [other] read an equal patch.
          *
@@ -70,17 +63,10 @@ public sealed interface JsonPatchReading {
      * @property index the index of the first operation that is not valid, from zero, or `-1` when the patch as a
      * whole is not valid, such as when it is not a sequence or has more operations than
      * [com.davils.kaml.core.limit.YamlLimits.maximumPatchOperations].
-     * @param reason why it is not valid, in constant words that never repeat the input.
+     * @property reason why it is not valid, in constant words that never repeat the input.
      * @since 1.0.0
      */
-    public class Invalid(public val index: Int, reason: String) : JsonPatchReading {
-        /**
-         * Why it is not valid, in constant words that never repeat the input.
-         *
-         * @since 1.0.0
-         */
-        public val reason: String = reason
-
+    public class Invalid(public val index: Int, public val reason: String) : JsonPatchReading {
         /**
          * Returns whether [other] refuses the same operation for the same reason.
          *

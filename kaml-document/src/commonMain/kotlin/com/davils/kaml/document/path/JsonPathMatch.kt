@@ -23,17 +23,10 @@ import com.davils.kaml.document.pointer.JsonPointer
  * A node a [JsonPath] selected, with its location.
  *
  * @property location the normalized location of the node below the root of the query, as a JSON pointer.
- * @param node the selected node itself, not a copy.
+ * @property node the selected node itself, not a copy.
  * @since 1.0.0
  */
-public class JsonPathMatch(public val location: JsonPointer, node: YamlNode) {
-    /**
-     * The selected node itself, not a copy.
-     *
-     * @since 1.0.0
-     */
-    public val node: YamlNode = node
-
+public class JsonPathMatch(public val location: JsonPointer, public val node: YamlNode) {
     /**
      * Returns whether [other] is a match of an equal node at the same location.
      *

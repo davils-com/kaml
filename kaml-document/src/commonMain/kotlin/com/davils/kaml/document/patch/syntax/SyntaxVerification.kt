@@ -43,7 +43,7 @@ internal class SyntaxVerification(private val original: YamlSyntaxTree, private 
     private fun isSame(composed: GraphStep.Done, state: SyntaxState, limits: YamlLimits): Boolean = try {
         val equality = JsonEquality(WorkBudget(limits.maximumNodes, "maximumNodes"), limits.maximumDepth)
         equality.isEqual(left = composed.node, right = state.root)
-    } catch (expected: YamlDocumentLimitException) {
+    } catch (_: YamlDocumentLimitException) {
         false
     }
 

@@ -30,7 +30,7 @@ internal class KeyedSlots<T : Any>(
     private val keyOf: (T) -> String?,
     private val nodeOf: (T) -> YamlNode? = { null },
 ) {
-    private val slots = ArrayList<T?>(items)
+    private val slots: ArrayList<T?> = ArrayList(items)
     private val keys = OrderedIndex<String>()
     private val positions = ArrayList<ArrayDeque<Int>>()
     private val hashes = OrderedIndex<Int>()
