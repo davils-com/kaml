@@ -118,11 +118,12 @@ class YamlLimitsTest : FunSpec({
 
     context("the builder") {
         test("refuses a change after the block was built") {
-            var leaked: YamlLimitsBuilder? = null
-            yamlLimits { leaked = this }
+            val leaked = mutableListOf<YamlLimitsBuilder>()
+            yamlLimits { leaked += this }
+            val builder = leaked.single()
 
             limitAccesses.forEach { limit ->
-                shouldThrow<IllegalStateException> { leaked?.let { builder -> limit.assignTo(builder, 1L) } }
+                shouldThrow<IllegalStateException> { limit.assignTo(builder, 1L) }
             }
         }
 

@@ -60,7 +60,7 @@ private fun units(values: List<Int>, width: Int, isBigEndian: Boolean): ByteArra
     val bytes = ByteArray(values.size * width)
     values.forEachIndexed { unit, value ->
         for (position in 0 until width) {
-            val shift = BITS_PER_BYTE * (width - 1 - position).takeIf { isBigEndian }.let { it ?: position }
+            val shift = BITS_PER_BYTE * ((width - 1 - position).takeIf { isBigEndian } ?: position)
             bytes[unit * width + position] = (value shr shift and BYTE_MASK).toByte()
         }
     }

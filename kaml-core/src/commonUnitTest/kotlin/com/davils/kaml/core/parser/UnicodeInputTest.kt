@@ -158,7 +158,11 @@ class UnicodeInputTest : FunSpec({
     context("properties on later lines") {
         test("are read without a recursion for each line") {
             val lines = List(PROPERTY_LINES) { "  !t" }
-            val document = (listOf("key:") + lines + "  value").joinToString("\n")
+            val document = buildList {
+                add("key:")
+                addAll(lines)
+                add("  value")
+            }.joinToString("\n")
 
             yaml.problems(document) shouldContain YamlDiagnosticCode.DuplicateProperty
         }

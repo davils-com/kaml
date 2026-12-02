@@ -22,7 +22,6 @@ import com.davils.kaml.core.diagnostic.YamlDiagnosticCode
 import com.davils.kaml.core.limit.YamlLimits
 import com.davils.kaml.core.syntax.YamlSyntaxKind
 import com.davils.kaml.core.syntax.fixture.deepMappings
-import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
@@ -32,7 +31,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 private const val UNCLOSED: String = "a: [1"
 private const val WIDE: Int = 2
 
-@OptIn(DavilsInternal::class)
 class YamlSyntaxSupportTest : FunSpec({
     val yaml = Yaml.Default
 

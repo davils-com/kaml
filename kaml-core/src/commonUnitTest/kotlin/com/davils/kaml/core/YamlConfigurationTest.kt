@@ -72,18 +72,18 @@ class YamlConfigurationTest : FunSpec({
         }
 
         test("refuses a change after the block was built") {
-            var leaked: YamlBuilder? = null
-            yaml { leaked = this }
-            val builder = leaked
+            val leaked = mutableListOf<YamlBuilder>()
+            yaml { leaked += this }
+            val builder = leaked.single()
 
-            shouldThrow<IllegalStateException> { builder?.schema = YamlSchema.Json }
-            shouldThrow<IllegalStateException> { builder?.isSchemaSelectedByVersion = false }
-            shouldThrow<IllegalStateException> { builder?.duplicateKeys = YamlDuplicateKeys.KeepLast }
-            shouldThrow<IllegalStateException> { builder?.unknownTags = YamlUnknownTags.Refuse }
-            shouldThrow<IllegalStateException> { builder?.limits = YamlLimits.Relaxed }
-            shouldThrow<IllegalStateException> { builder?.emitter = YamlEmitOptions.Default }
-            shouldThrow<IllegalStateException> { builder?.limits { maximumDepth = 1 } }
-            shouldThrow<IllegalStateException> { builder?.emitter { indent = 1 } }
+            shouldThrow<IllegalStateException> { builder.schema = YamlSchema.Json }
+            shouldThrow<IllegalStateException> { builder.isSchemaSelectedByVersion = false }
+            shouldThrow<IllegalStateException> { builder.duplicateKeys = YamlDuplicateKeys.KeepLast }
+            shouldThrow<IllegalStateException> { builder.unknownTags = YamlUnknownTags.Refuse }
+            shouldThrow<IllegalStateException> { builder.limits = YamlLimits.Relaxed }
+            shouldThrow<IllegalStateException> { builder.emitter = YamlEmitOptions.Default }
+            shouldThrow<IllegalStateException> { builder.limits { maximumDepth = 1 } }
+            shouldThrow<IllegalStateException> { builder.emitter { indent = 1 } }
         }
 
         test("keeps every setting it is given") {

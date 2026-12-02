@@ -34,11 +34,11 @@ private const val MARK: String = "\uFEFF"
 
 private val insideDocuments: Map<String, String> = mapOf(
     "a block mapping" to text("a: 1", MARK + "b: 2"),
-    "a nested block mapping" to text("a:", "  x: 1", MARK + "  y: 2"),
-    "a block sequence" to text("- a", MARK + "- b"),
+    "a nested block mapping" to text("a:", "  x: 1", "$MARK  y: 2"),
+    "a block sequence" to text("- a", "$MARK- b"),
     "a plain scalar" to text("a", MARK + "b"),
     "a line of a plain scalar" to "a" + MARK + "b",
-    "a comment" to text("a: 1 # c" + MARK, "b: 2"),
+    "a comment" to text("a: 1 # c$MARK", "b: 2"),
     "a block scalar" to text("a: |", "  x" + MARK + "y"),
 )
 
@@ -46,9 +46,9 @@ private val startsOfDocuments: Map<String, String> = mapOf(
     "the stream" to MARK + "a: 1",
     "the stream after a comment" to text("# c", MARK + "a: 1"),
     "a document after an end marker" to text("a", "...", MARK + "b"),
-    "an explicit document after a bare one" to text("a", MARK + "--- b"),
-    "an end marker" to text("a", MARK + "..."),
-    "the end of the stream" to text("a", "...", MARK + "# c"),
+    "an explicit document after a bare one" to text("a", "$MARK--- b"),
+    "an end marker" to text("a", "$MARK..."),
+    "the end of the stream" to text("a", "...", "$MARK# c"),
 )
 
 class ByteOrderMarkTest : FunSpec({
@@ -60,8 +60,8 @@ class ByteOrderMarkTest : FunSpec({
         }
 
         test("is read the same by an incremental reparse as by a full parse") {
-            val tree = YamlSyntaxTree.parse(text("---x", "", "'q", ": v", "##'q", "...", MARK + "# c", "|", ""))
-            val edited = tree.edit(listOf(TextEdit(TextRange.at(1), "--- a" + LINE_BREAK)))
+            val tree = YamlSyntaxTree.parse(text("---x", "", "'q", ": v", "##'q", "...", "$MARK# c", "|", ""))
+            val edited = tree.edit(listOf(TextEdit(TextRange.at(1), "--- a$LINE_BREAK")))
             edited.diagnostics shouldBe YamlSyntaxTree.parse(edited.text).diagnostics
         }
 

@@ -442,9 +442,9 @@ class YamlEmitterTest : FunSpec({
 
     context("options") {
         test("are closed once they are built") {
-            var captured: YamlEmitOptionsBuilder? = null
-            yaml { emitter { captured = this } }
-            val builder = captured ?: error("The emitter block did not run")
+            val captured = mutableListOf<YamlEmitOptionsBuilder>()
+            yaml { emitter { captured += this } }
+            val builder = captured.single()
 
             shouldThrow<IllegalStateException> { builder.indent = WIDE_INDENT }
             shouldThrow<IllegalStateException> { builder.isSequenceIndented = false }

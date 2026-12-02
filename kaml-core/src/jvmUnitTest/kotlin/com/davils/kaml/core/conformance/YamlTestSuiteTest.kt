@@ -19,14 +19,12 @@ package com.davils.kaml.core.conformance
 import com.davils.kaml.core.compose.EventReading
 import com.davils.kaml.core.conformance.fixture.EventNotation
 import com.davils.kaml.core.conformance.fixture.SuiteCases
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.violation.Severity
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 
-@OptIn(DavilsInternal::class)
 class YamlTestSuiteTest : FunSpec({
     context("the yaml-test-suite") {
         SuiteCases.all.forEach { case ->

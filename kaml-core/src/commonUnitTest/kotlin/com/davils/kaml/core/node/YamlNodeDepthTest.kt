@@ -35,9 +35,9 @@ private fun nested(levels: Int, leaf: YamlNode = yamlScalar(LEAF)): YamlNode {
     return node
 }
 
-private fun doubled(times: Int, leaf: String): YamlNode {
+private fun doubled(leaf: String): YamlNode {
     var node: YamlNode = yamlScalar(leaf)
-    repeat(times) { node = yamlSequence(listOf(node, node)) }
+    repeat(DOUBLINGS) { node = yamlSequence(listOf(node, node)) }
     return node
 }
 
@@ -110,19 +110,19 @@ class YamlNodeDepthTest : FunSpec({
 
     context("a graph of shared nodes") {
         test("compares equal graphs once per pair of shared nodes") {
-            val first = doubled(times = DOUBLINGS, leaf = "x")
-            val second = doubled(times = DOUBLINGS, leaf = "x")
+            val first = doubled(leaf = "x")
+            val second = doubled(leaf = "x")
 
             first shouldBe second
             first.hashCode() shouldBe second.hashCode()
         }
 
         test("tells graphs with another leaf apart") {
-            doubled(times = DOUBLINGS, leaf = "x") shouldNotBe doubled(times = DOUBLINGS, leaf = "y")
+            doubled(leaf = "x") shouldNotBe doubled(leaf = "y")
         }
 
         test("is detached once per shared node") {
-            val graph = doubled(times = DOUBLINGS, leaf = "x") as YamlNode.Sequence
+            val graph = doubled(leaf = "x") as YamlNode.Sequence
             val detached = graph.detached(yamlLimits { maximumNodes = DOUBLINGS + 1L }) as YamlNode.Sequence
 
             detached shouldBe graph
@@ -130,7 +130,7 @@ class YamlNodeDepthTest : FunSpec({
         }
 
         test("is refused when the copy would exceed the node limit") {
-            val graph = doubled(times = DOUBLINGS, leaf = "x")
+            val graph = doubled(leaf = "x")
             val limits = yamlLimits { maximumNodes = DOUBLINGS.toLong() }
             val error = shouldThrow<IllegalArgumentException> { graph.detached(limits) }
 

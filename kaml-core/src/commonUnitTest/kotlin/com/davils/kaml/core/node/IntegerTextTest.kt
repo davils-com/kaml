@@ -39,7 +39,7 @@ private const val MOST_GROWTH: Double = 4.0
 
 private fun hexDocument(digits: Int): String = "- 0x${"f".repeat(digits)}\n".repeat(TOTAL_DIGITS / digits)
 
-private fun textDocument(digits: Int): String = "- x${"f".repeat(digits + 1)}\n".repeat(TOTAL_DIGITS / digits)
+private fun textDocument(): String = "- x${"f".repeat(LONG_DIGITS + 1)}\n".repeat(TOTAL_DIGITS / LONG_DIGITS)
 
 private fun read(text: String) {
     Yaml.Default.parse(text)
@@ -75,7 +75,7 @@ class IntegerTextTest : FunSpec({
         }
 
         test("costs little more to read than a string of the same length") {
-            val ratio = timeRatio(small = textDocument(LONG_DIGITS), large = hexDocument(LONG_DIGITS), read = ::read)
+            val ratio = timeRatio(small = textDocument(), large = hexDocument(LONG_DIGITS), read = ::read)
             ratio shouldBeLessThan MOST_GROWTH
         }
     }

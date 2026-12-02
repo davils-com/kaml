@@ -507,13 +507,12 @@ class YamlSyntaxTreeTest : FunSpec({
         }
 
         test("read the typed view down to the innermost value") {
-            var value = tree.documents.single().root
-            repeat(levels) {
+            val innermost = (0 until levels).fold(tree.documents.single().root) { value, _ ->
                 val mapping = value.shouldBeInstanceOf<YamlValueSyntax.Mapping>()
-                value = mapping.entry("a")?.value.shouldNotBeNull()
+                mapping.entry("a")?.value.shouldNotBeNull()
             }
 
-            value.shouldBeInstanceOf<YamlValueSyntax.Scalar>().value shouldBe "b"
+            innermost.shouldBeInstanceOf<YamlValueSyntax.Scalar>().value shouldBe "b"
         }
 
         test("walk flow collections nested far deeper than the limit") {

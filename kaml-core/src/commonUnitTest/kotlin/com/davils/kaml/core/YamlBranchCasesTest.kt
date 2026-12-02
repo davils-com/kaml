@@ -39,7 +39,6 @@ import com.davils.kaml.core.source.YamlSource
 import com.davils.kaml.core.syntax.YamlSyntaxKind
 import com.davils.kaml.core.syntax.internal.GreenNode
 import com.davils.kaml.core.syntax.internal.GreenToken
-import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
@@ -59,7 +58,6 @@ private const val CRLF: String = "\r\n"
 private const val CR: String = "\r"
 private const val DOCUMENT_A: String = "--- a"
 
-@OptIn(DavilsInternal::class)
 class YamlBranchCasesTest : FunSpec({
     val yaml = Yaml.Default
 
