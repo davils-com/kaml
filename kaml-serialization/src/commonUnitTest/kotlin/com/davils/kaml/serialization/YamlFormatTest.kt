@@ -37,7 +37,6 @@ import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -267,9 +266,9 @@ class YamlFormatTest : FunSpec({
         }
 
         test("refuse every change once the format is built") {
-            var kept: YamlFormatBuilder? = null
-            yamlFormat { kept = this }
-            val builder = kept.shouldNotBeNull()
+            val kept = mutableListOf<YamlFormatBuilder>()
+            yamlFormat { kept += this }
+            val builder = kept.single()
             val changes = listOf<YamlFormatBuilder.() -> Unit>(
                 { yaml = Yaml.Default },
                 { yaml { limits { maximumDepth = 1 } } },

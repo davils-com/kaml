@@ -48,7 +48,6 @@ import io.kotest.property.arbitrary.long
 import io.kotest.property.arbitrary.map
 import io.kotest.property.arbitrary.string
 import io.kotest.property.checkAll
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -118,7 +117,6 @@ private val elements: Arb<JsonElement> = arbitrary {
     JsonObject(mapOf("list" to JsonArray(items), "object" to JsonObject(keys.zip(items).toMap())))
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 private fun misread(document: String): YamlNode {
     val failed = Yaml.Default.parse(document).shouldBeInstanceOf<YamlParseResult.Failed>()
     return failed.partial.documents

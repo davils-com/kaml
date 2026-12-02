@@ -34,7 +34,7 @@ private val serializer = MapSerializer(String.serializer(), Int.serializer())
 
 private fun mapOf(count: Int): Map<String, Int> {
     val keys = collidingKeys(count)
-    return keys.indices.associate { index -> keys[index] to index }
+    return keys.indices.associateBy { index -> keys[index] }
 }
 
 private fun encodingTime(count: Int): Duration {
