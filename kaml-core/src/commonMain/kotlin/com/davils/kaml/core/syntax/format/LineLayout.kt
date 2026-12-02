@@ -43,7 +43,7 @@ internal class LineLayout(private val tree: YamlSyntaxTree, private val options:
     }
 
     fun edits(): List<TextEdit>? {
-        val edits = ArrayList<TextEdit>(gaps)
+        val edits = ArrayList(gaps)
         var blanks = 0
         var line = 0
         while (line < lines.lineCount && !isTooLong()) {

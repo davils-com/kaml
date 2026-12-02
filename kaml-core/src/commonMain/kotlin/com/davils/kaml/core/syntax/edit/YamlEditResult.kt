@@ -54,18 +54,11 @@ public sealed interface YamlEditResult {
     /**
      * An edit that was refused.
      *
-     * @param reason why the edit was refused.
+     * @property reason why the edit was refused.
      * @property path the path the edit was asked for.
      * @since 1.0.0
      */
-    public class Refused(reason: YamlEditRefusal, public val path: YamlPath) : YamlEditResult {
-        /**
-         * Why the edit was refused.
-         *
-         * @since 1.0.0
-         */
-        public val reason: YamlEditRefusal = reason
-
+    public class Refused(public val reason: YamlEditRefusal, public val path: YamlPath) : YamlEditResult {
         override fun equals(other: Any?): Boolean = other is Refused && reason == other.reason && path == other.path
 
         override fun hashCode(): Int = HASH_FACTOR * reason.ordinal + path.hashCode()

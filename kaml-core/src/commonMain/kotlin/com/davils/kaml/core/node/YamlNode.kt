@@ -17,7 +17,6 @@
 
 package com.davils.kaml.core.node
 
-import com.davils.kaml.core.limit.YamlLimits
 import com.davils.kaml.core.model.YamlAnchor
 import com.davils.kaml.core.model.YamlCollectionStyle
 import com.davils.kaml.core.model.YamlNodeKind
@@ -41,8 +40,8 @@ private const val HASH_FACTOR: Int = 31
  * kind and have equal tags and equal content, a scalar by the value its tag gives it, so `0x10` equals `16`, a
  * sequence by its items in order and a mapping by its entries in any order. Anchors, styles and ranges never take
  * part. Every node knows its [depth], which the constructor computes from the children and refuses beyond
- * [YamlLimits.HARD_DEPTH], so [equals], [hashCode], [detached] and every other recursive walk of a node is bounded,
- * and a hash code is computed once, when a collection is built.
+ * [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH], so [equals], [hashCode], [detached] and every other recursive
+ * walk of a node is bounded, and a hash code is computed once, when a collection is built.
  *
  * Nodes are immutable and safe to share between threads.
  *
@@ -87,8 +86,8 @@ public sealed interface YamlNode {
      * included: 0 for a scalar, 1 for an empty collection or a collection of scalars, and one more than its deepest
      * item, key or value for every other collection.
      *
-     * It is at most [YamlLimits.HARD_DEPTH]: the constructor of a collection refuses a deeper one, whether the
-     * composer or code builds it.
+     * It is at most [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH]: the constructor of a collection refuses a
+     * deeper one, whether the composer or code builds it.
      *
      * @since 1.0.0
      */
@@ -180,7 +179,8 @@ public sealed interface YamlNode {
      * @property style the style the sequence is written in.
      * @property anchor the anchor of the sequence, or `null` without one.
      * @property range the place of the sequence in its source, or `null`.
-     * @throws IllegalArgumentException if the sequence would nest deeper than [YamlLimits.HARD_DEPTH].
+     * @throws IllegalArgumentException if the sequence would nest deeper than
+     * [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH].
      * @since 1.0.0
      */
     public class Sequence internal constructor(
@@ -198,7 +198,7 @@ public sealed interface YamlNode {
         public val items: List<YamlNode> = buildList { addAll(items) }
 
         /**
-         * One more than the deepest item, at most [YamlLimits.HARD_DEPTH].
+         * One more than the deepest item, at most [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH].
          *
          * @since 1.0.0
          */
@@ -259,7 +259,8 @@ public sealed interface YamlNode {
      * @property style the style the mapping is written in.
      * @property anchor the anchor of the mapping, or `null` without one.
      * @property range the place of the mapping in its source, or `null`.
-     * @throws IllegalArgumentException if the mapping would nest deeper than [YamlLimits.HARD_DEPTH].
+     * @throws IllegalArgumentException if the mapping would nest deeper than
+     * [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH].
      * @since 1.0.0
      */
     public class Mapping internal constructor(
@@ -279,7 +280,7 @@ public sealed interface YamlNode {
         public val entries: List<YamlEntry> = index.entries
 
         /**
-         * One more than the deepest key or value, at most [YamlLimits.HARD_DEPTH].
+         * One more than the deepest key or value, at most [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH].
          *
          * @since 1.0.0
          */

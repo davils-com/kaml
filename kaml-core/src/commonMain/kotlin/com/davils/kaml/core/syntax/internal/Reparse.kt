@@ -39,12 +39,12 @@ internal class Reparse(private val tree: YamlSyntaxTree) {
     private fun regionOf(edits: List<TextEdit>, shifted: Shifted): Region? {
         val starts = edits.map { it.range.start }
         val start = starts.minOrNull() ?: return null
-        val end = edits.map { it.range.end }.max()
+        val end = edits.maxOf { it.range.end }
         val children = positioned()
         val first = children.indexOfFirst { child -> isDocumentInside(child, start, end = child.end - 1) }
         val touched = children.indexOfFirst { child -> isDocumentInside(child, end, end = child.end) }
         val last = keptAfter(children, extended(children, touched), shifted)
-        val isOrdered = first >= 0 && touched >= first
+        val isOrdered = first in 0..touched
         val isAligned = isOrdered && isSafeStart(children, first)
         val boundary = boundaryOf(children, first, last)
         val region = Region(children = children, first = first, last = last, boundary = boundary)
@@ -54,7 +54,8 @@ internal class Reparse(private val tree: YamlSyntaxTree) {
     private fun extended(children: List<Positioned>, last: Int): Int {
         val after = children.subList(fromIndex = last + 1, toIndex = children.size)
         val next = after.indexOfFirst { it.element.kind == YamlSyntaxKind.DOCUMENT }
-        return children.lastIndex.takeIf { next < 0 } ?: last + next
+        val nextDocument = last + next
+        return children.lastIndex.takeIf { next < 0 } ?: nextDocument
     }
 
     private fun keptAfter(children: List<Positioned>, last: Int, shifted: Shifted): Int {
@@ -69,7 +70,7 @@ internal class Reparse(private val tree: YamlSyntaxTree) {
         isLineStart(children[first].start) && isDirectiveSafe(children, first)
 
     private fun boundaryOf(children: List<Positioned>, first: Int, last: Int): Boundary {
-        val isOrdered = first >= 0 && last >= first
+        val isOrdered = first in 0..last
         val isPreviousEnded = isOrdered && isPreviousEnded(children, first)
         val isNextStarted = isOrdered && isNextStarted(children, last)
         return Boundary(isPreviousEnded = isPreviousEnded, isNextStarted = isNextStarted)
@@ -118,7 +119,11 @@ internal class Reparse(private val tree: YamlSyntaxTree) {
     private fun rootOf(region: Region, parsed: YamlSyntaxParse): GreenNode {
         val leading = region.children.subList(fromIndex = 0, toIndex = region.first)
         val trailing = region.children.subList(fromIndex = region.last + 1, toIndex = region.children.size)
-        val elements = leading.map { it.element } + parsed.root.children + trailing.map { it.element }
+        val elements = buildList {
+            leading.mapTo(this) { it.element }
+            addAll(parsed.root.children)
+            trailing.mapTo(this) { it.element }
+        }
         return GreenNode(YamlSyntaxKind.STREAM, elements)
     }
 
@@ -126,7 +131,11 @@ internal class Reparse(private val tree: YamlSyntaxTree) {
         val before = tree.diagnostics.filter { it.range.start < span.start }
         val after = tree.diagnostics.filter { it.range.start >= span.end }
         val added = parsed.diagnostics.map { shifted(it, span.start) }
-        val diagnostics = before + after.map { shifted(it, span.delta) } + added
+        val diagnostics = buildList {
+            addAll(before)
+            after.mapTo(this) { shifted(it, span.delta) }
+            addAll(added)
+        }
         return diagnostics.sortedBy { it.range }
     }
 

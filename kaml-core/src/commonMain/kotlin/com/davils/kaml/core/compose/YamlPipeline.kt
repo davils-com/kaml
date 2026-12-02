@@ -77,7 +77,12 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
         val walk = walk(text, syntax.root)
         val parserCodes = syntax.diagnostics.mapTo(HashSet(), YamlDiagnostic::code)
         val walkDiagnostics = walk.diagnostics.filterNot { it.code in limitCodes && it.code in parserCodes }
-        val diagnostics = capped(earlier + syntax.diagnostics + walkDiagnostics)
+        val combined = buildList {
+            addAll(earlier)
+            addAll(syntax.diagnostics)
+            addAll(walkDiagnostics)
+        }
+        val diagnostics = capped(combined)
         return Reading(
             root = syntax.root,
             events = walk.events,

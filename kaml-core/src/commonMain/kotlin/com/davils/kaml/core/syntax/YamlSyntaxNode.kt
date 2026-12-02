@@ -67,7 +67,7 @@ public class YamlSyntaxNode internal constructor(
      */
     public val tokens: Sequence<YamlSyntaxToken>
         get() = sequence {
-            val pending = ArrayList<YamlSyntaxElement>(children.asReversed())
+            val pending = ArrayList(children.asReversed())
             while (pending.isNotEmpty()) {
                 val element = pending.removeAt(pending.lastIndex)
                 if (element is YamlSyntaxToken) yield(element)
@@ -85,7 +85,7 @@ public class YamlSyntaxNode internal constructor(
      */
     public val descendants: Sequence<YamlSyntaxNode>
         get() = sequence {
-            val pending = ArrayList<YamlSyntaxNode>(childNodes.asReversed())
+            val pending = ArrayList(childNodes.asReversed())
             while (pending.isNotEmpty()) {
                 val node = pending.removeAt(pending.lastIndex)
                 yield(node)

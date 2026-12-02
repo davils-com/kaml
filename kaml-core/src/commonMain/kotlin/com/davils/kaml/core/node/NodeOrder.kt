@@ -22,7 +22,7 @@ import kotlin.reflect.KClass
 internal class NodeOrder private constructor() {
     private val proven = HashSet<NodePair>()
 
-    private val ordering = DeepRecursiveFunction<NodePair, Int> { pair -> orderOf(pair) }
+    private val ordering = DeepRecursiveFunction { pair -> orderOf(pair) }
 
     private suspend fun DeepRecursiveScope<NodePair, Int>.orderOf(pair: NodePair): Int {
         val first = pair.first

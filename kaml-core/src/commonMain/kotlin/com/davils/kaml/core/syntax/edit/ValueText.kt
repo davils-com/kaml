@@ -42,14 +42,16 @@ internal class ValueText(
 
     fun onNewLine(value: YamlNode, column: Int): Rendering {
         val lines = lines(value)
-        val restColumn = column.takeIf { isBlockScalar(value, lines) } ?: column + indent
-        val head = lineBreak + " ".repeat(column + indent) + lines.first()
+        val indented = column + indent
+        val restColumn = column.takeIf { isBlockScalar(value, lines) } ?: indented
+        val head = lineBreak + " ".repeat(indented) + lines.first()
         return Rendering(head = head, tail = shifted(lines.drop(1), restColumn))
     }
 
     fun item(value: YamlNode, column: Int): Rendering {
         val lines = lines(value)
-        val restColumn = column.takeIf { isBlockScalar(value, lines) } ?: column + ITEM_OFFSET
+        val itemColumn = column + ITEM_OFFSET
+        val restColumn = column.takeIf { isBlockScalar(value, lines) } ?: itemColumn
         return Rendering(head = " " + lines.first(), tail = shifted(lines.drop(1), restColumn))
     }
 

@@ -51,17 +51,10 @@ public sealed interface YamlFormatResult {
     /**
      * A tree the formatter refused to format.
      *
-     * @param reason why the formatter refused.
+     * @property reason why the formatter refused.
      * @since 1.0.0
      */
-    public class Refused(reason: YamlFormatRefusal) : YamlFormatResult {
-        /**
-         * Why the formatter refused.
-         *
-         * @since 1.0.0
-         */
-        public val reason: YamlFormatRefusal = reason
-
+    public class Refused(public val reason: YamlFormatRefusal) : YamlFormatResult {
         override fun equals(other: Any?): Boolean = other is Refused && reason == other.reason
 
         override fun hashCode(): Int = reason.ordinal

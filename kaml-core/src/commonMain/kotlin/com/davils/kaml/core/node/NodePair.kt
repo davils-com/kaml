@@ -19,11 +19,7 @@ import com.davils.kaml.core.node.internal.NodeIdentity
 
 private const val HASH_FACTOR: Int = 31
 
-internal class NodePair(first: YamlNode, second: YamlNode) {
-    val first: YamlNode = first
-
-    val second: YamlNode = second
-
+internal class NodePair(val first: YamlNode, val second: YamlNode) {
     override fun equals(other: Any?): Boolean = other is NodePair && other.first === first && other.second === second
 
     override fun hashCode(): Int = HASH_FACTOR * NodeIdentity(first).hashCode() + NodeIdentity(second).hashCode()

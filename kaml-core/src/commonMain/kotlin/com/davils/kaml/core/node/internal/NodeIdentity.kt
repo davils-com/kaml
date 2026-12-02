@@ -17,9 +17,7 @@ package com.davils.kaml.core.node.internal
 
 import com.davils.kaml.core.node.YamlNode
 
-internal class NodeIdentity(node: YamlNode) {
-    val node: YamlNode = node
-
+internal class NodeIdentity(val node: YamlNode) {
     private val hash: Int = when (node) {
         is YamlNode.Scalar -> node.identity
         is YamlNode.Sequence -> node.identity

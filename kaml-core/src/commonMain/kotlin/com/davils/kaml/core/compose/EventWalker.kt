@@ -165,7 +165,11 @@ internal class EventWalker(text: String, maximumDiagnostics: Int, private val si
     private fun pair(node: Located): List<Step> {
         val style = YamlCollectionStyle.Flow
         val start = YamlEvent.MappingStart(range = node.range, anchor = null, tag = null, style = style)
-        return listOf(Step.Emit(start)) + entry(node) + Step.Emit(YamlEvent.MappingEnd(TextRange.at(node.end)))
+        return buildList {
+            add(Step.Emit(start))
+            addAll(entry(node))
+            add(Step.Emit(YamlEvent.MappingEnd(TextRange.at(node.end))))
+        }
     }
 
     private fun mapping(node: Located, found: NodeProperties) {

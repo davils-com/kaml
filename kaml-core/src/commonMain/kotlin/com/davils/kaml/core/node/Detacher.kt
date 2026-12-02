@@ -23,7 +23,7 @@ internal class Detacher(private val limits: YamlLimits) {
     private val copies = HashMap<NodeIdentity, YamlNode>()
     private var count = 0L
 
-    private val detaching = DeepRecursiveFunction<YamlNode, YamlNode> { node ->
+    private val detaching = DeepRecursiveFunction { node ->
         copies[NodeIdentity(node)] ?: created(node)
     }
 

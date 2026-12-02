@@ -145,7 +145,7 @@ public class YamlSchema internal constructor(
         failed: (YamlTag) -> Unit,
     ): Boolean = try {
         predicate(text)
-    } catch (expected: Exception) {
+    } catch (_: Exception) {
         failed(tag)
         false
     }

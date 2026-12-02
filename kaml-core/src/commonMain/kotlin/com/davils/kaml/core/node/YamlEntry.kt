@@ -23,25 +23,11 @@ private const val HASH_FACTOR: Int = 31
  * An entry is an immutable value and safe to share between threads; two entries are equal when their keys are equal
  * and their values are equal.
  *
- * @param key the key of the entry.
- * @param value the value of the entry.
+ * @property key the key of the entry.
+ * @property value the value of the entry.
  * @since 1.0.0
  */
-public class YamlEntry(key: YamlNode, value: YamlNode) {
-    /**
-     * The key of the entry.
-     *
-     * @since 1.0.0
-     */
-    public val key: YamlNode = key
-
-    /**
-     * The value of the entry.
-     *
-     * @since 1.0.0
-     */
-    public val value: YamlNode = value
-
+public class YamlEntry(public val key: YamlNode, public val value: YamlNode) {
     /**
      * Returns whether [other] is an entry with an equal key and an equal value.
      *

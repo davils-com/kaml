@@ -18,7 +18,7 @@ package com.davils.kaml.core.node
 internal class NodeEquality {
     private val proven = HashSet<NodePair>()
 
-    private val comparison = DeepRecursiveFunction<NodePair, Boolean> { pair -> isSame(pair) }
+    private val comparison = DeepRecursiveFunction { pair -> isSame(pair) }
 
     fun isSame(first: YamlNode, second: YamlNode): Boolean = comparison(NodePair(first = first, second = second))
 

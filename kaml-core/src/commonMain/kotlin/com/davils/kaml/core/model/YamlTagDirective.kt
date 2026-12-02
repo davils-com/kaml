@@ -30,25 +30,11 @@ private const val HASH_FACTOR: Int = 31
  * directive is an immutable value and safe to share between threads; two directives are equal when their handles and
  * their prefixes are equal.
  *
- * @param handle the tag handle, such as `!`, `!!` or `!e!`.
- * @param prefix the prefix the handle stands for, such as `tag:example.com,2000:`.
+ * @property handle the tag handle, such as `!`, `!!` or `!e!`.
+ * @property prefix the prefix the handle stands for, such as `tag:example.com,2000:`.
  * @since 1.0.0
  */
-public class YamlTagDirective(handle: String, prefix: String) {
-    /**
-     * The tag handle, such as `!`, `!!` or `!e!`.
-     *
-     * @since 1.0.0
-     */
-    public val handle: String = handle
-
-    /**
-     * The prefix the handle stands for, such as `tag:example.com,2000:`.
-     *
-     * @since 1.0.0
-     */
-    public val prefix: String = prefix
-
+public class YamlTagDirective(public val handle: String, public val prefix: String) {
     /**
      * Returns whether [other] is a directive with the same [handle] and the same [prefix].
      *
