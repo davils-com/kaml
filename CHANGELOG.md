@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.2 - 2026-12-03
+
+### Changed
+
+- **kaml builds on Kore 3.0.0.** Kore 3.0.0 removes `contained`, which kaml never called; nothing kaml reads, writes
+  or refuses changes, and the API of `kaml-core`, `kaml-document`, `kaml-serialization` and `kaml-schema` is the one
+  of 1.1.1.
+- **The entries of the version catalog are grouped and commented** after the layout of Kore.
+
 ## 1.1.1 - 2026-12-02
 
 ### Changed
