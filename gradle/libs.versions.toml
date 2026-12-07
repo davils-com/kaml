@@ -9,19 +9,19 @@ kore = "3.0.0"
 # kotlinx
 serialization = "1.13.0"
 
-# classpath patches to fix vulnerabilities, read by kaml.tool-classpaths through findVersion
+# classpath patches to fix vulnerabilities
 #noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
-# kore: the foundation; kore-testing is added to every test suite by kaml.testing through findLibrary
+# kore
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 #noinspection UnusedVersionCatalogEntry
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
-# serialization: the format behind kaml-serialization and its interop with kotlinx.serialization.json
+# serialization
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
