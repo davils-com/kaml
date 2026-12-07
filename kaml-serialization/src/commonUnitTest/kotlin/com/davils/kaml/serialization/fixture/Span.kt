@@ -42,9 +42,9 @@ internal data class Span(val start: Int, val end: Int) {
         }
 
         override fun deserialize(decoder: Decoder): Span = decoder.decodeStructure(descriptor) {
-            decodeElementIndex(descriptor)
+            val _ = decodeElementIndex(descriptor)
             val start = decodeInlineElement(descriptor, 0).decodeInt()
-            decodeElementIndex(descriptor)
+            val _ = decodeElementIndex(descriptor)
             Span(start, decodeIntElement(descriptor, 1))
         }
     }

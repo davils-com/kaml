@@ -59,8 +59,8 @@ private const val GUARDED: String = "name: $MARKER"
 private const val NONCHARACTER_CODE: Int = 0xFFFE
 private const val LAST_NONCHARACTER_CODE: Int = 0xFFFF
 
-private val NONCHARACTER: String = Char(NONCHARACTER_CODE).toString()
-private val LAST_NONCHARACTER: String = Char(LAST_NONCHARACTER_CODE).toString()
+private const val NONCHARACTER: String = Char(NONCHARACTER_CODE).toString()
+private const val LAST_NONCHARACTER: String = Char(LAST_NONCHARACTER_CODE).toString()
 
 private val secrets: Arb<String> = Arb.string(8..24, Codepoint.alphanumeric()).map { text -> MARKER + text }
 

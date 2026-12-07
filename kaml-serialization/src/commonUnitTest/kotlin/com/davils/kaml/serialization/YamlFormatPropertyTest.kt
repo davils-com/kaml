@@ -191,7 +191,7 @@ class YamlFormatPropertyTest : FunSpec({
 
         test("only throws a decoding exception with lines that are safe to show") {
             checkAll(ITERATIONS, documents) { text ->
-                val failure = runCatchingDecoding { YamlFormat.Default.decodeFromString<Server>(text) }
+                val failure = runCatchingDecoding { val _ = YamlFormat.Default.decodeFromString<Server>(text) }
                 val lines = failure?.message.orEmpty().lines()
 
                 lines.forEach { line -> isSafeToShow(line, false) shouldBe true }

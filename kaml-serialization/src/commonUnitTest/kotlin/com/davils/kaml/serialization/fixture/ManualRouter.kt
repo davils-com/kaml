@@ -44,9 +44,9 @@ internal data class ManualRouter(val name: String, val router: Device.Router) {
         }
 
         override fun deserialize(decoder: Decoder): ManualRouter = decoder.decodeStructure(descriptor) {
-            decodeElementIndex(descriptor)
+            val _ = decodeElementIndex(descriptor)
             val name = decodeStringElement(descriptor, 0)
-            decodeElementIndex(descriptor)
+            val _ = decodeElementIndex(descriptor)
             val router = decodeSerializableElement(descriptor, 1, Device.Router.serializer())
             require(name != REFUSED) { "The type $name is refused after its value" }
             ManualRouter(name, router)
