@@ -52,10 +52,10 @@ class NodeBudgetTest : FunSpec({
     flatDocuments.forEach { (name, text) ->
         context(name) {
             test("stops the parser at the node budget") {
-                val parsed = SyntaxParser.parse(text, maximumNodes = BUDGET)
-                parsed.diagnostics.map { it.code } shouldContain YamlDiagnosticCode.TooManyNodes
-                builtNodes(parsed.root) shouldBeLessThan MOST_BUILT
-                parsed.root.text shouldBe text
+                (val diagnostics, val root) = SyntaxParser.parse(text, maximumNodes = BUDGET)
+                diagnostics.map { it.code } shouldContain YamlDiagnosticCode.TooManyNodes
+                builtNodes(root) shouldBeLessThan MOST_BUILT
+                root.text shouldBe text
             }
         }
     }

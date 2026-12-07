@@ -58,10 +58,10 @@ class PipelineLimitsTest : FunSpec({
 
         test("bounds the text that the syntax tree reads") {
             tiny.pipeline.readText(atLimit).isComplete shouldBe true
-            val refused = tiny.pipeline.readText(pastLimit)
+            (val isComplete, val diagnostics) = tiny.pipeline.readText(pastLimit)
 
-            refused.isComplete shouldBe false
-            refused.diagnostics.map { it.code } shouldContainExactly listOf(YamlDiagnosticCode.InputTooLong)
+            isComplete shouldBe false
+            diagnostics.map { it.code } shouldContainExactly listOf(YamlDiagnosticCode.InputTooLong)
         }
 
         test("bounds the tree that is composed") {

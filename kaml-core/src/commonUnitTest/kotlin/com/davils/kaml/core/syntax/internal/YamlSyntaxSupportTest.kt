@@ -36,10 +36,10 @@ class YamlSyntaxSupportTest : FunSpec({
 
     context("parse") {
         test("returns the lossless tree of a text") {
-            val parsed = YamlSyntaxSupport.parse("a: 1 # note", yaml)
+            (val root, val diagnostics) = YamlSyntaxSupport.parse("a: 1 # note", yaml)
 
-            parsed.root.text shouldBe "a: 1 # note"
-            parsed.diagnostics shouldBe emptyList()
+            root.text shouldBe "a: 1 # note"
+            diagnostics shouldBe emptyList()
         }
 
         test("reports the problems of a text") {
@@ -51,12 +51,12 @@ class YamlSyntaxSupportTest : FunSpec({
 
     context("compose") {
         test("composes a tree into a stream") {
-            val parsed = YamlSyntaxSupport.parse("a: 1", yaml)
+            (val root, val diagnostics) = YamlSyntaxSupport.parse("a: 1", yaml)
             val result = YamlSyntaxSupport.compose(
                 yaml = yaml,
                 text = "a: 1",
-                root = parsed.root,
-                diagnostics = parsed.diagnostics,
+                root = root,
+                diagnostics = diagnostics,
             )
 
             val parsedResult = result.shouldBeInstanceOf<YamlParseResult.Parsed>()
@@ -65,12 +65,12 @@ class YamlSyntaxSupportTest : FunSpec({
         }
 
         test("keeps the problems of the tree") {
-            val parsed = YamlSyntaxSupport.parse(UNCLOSED, yaml)
+            (val root, val diagnostics) = YamlSyntaxSupport.parse(UNCLOSED, yaml)
             val result = YamlSyntaxSupport.compose(
                 yaml = yaml,
                 text = UNCLOSED,
-                root = parsed.root,
-                diagnostics = parsed.diagnostics,
+                root = root,
+                diagnostics = diagnostics,
             )
 
             val failed = result.shouldBeInstanceOf<YamlParseResult.Failed>()
