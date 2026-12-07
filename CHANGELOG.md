@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.3 - 2026-12-07
+
+### Changed
+
+- **kaml builds with Kotlin 2.5.0 on Kore 3.2.0, Kreate 5.7.2 and Gradle 9.9.3**, at language and API version 2.5,
+  and its pipeline runs on kotlin-workflow 1.2.2. The Wasm tests run on Node.js 24.22.1, the version of the Kotlin
+  Gradle plugin 2.5.0. Nothing kaml reads, writes or refuses changes, and the API of `kaml-core`, `kaml-document`,
+  `kaml-serialization` and `kaml-schema` is the one of 1.1.2.
+- **kaml takes part in local development with Kreate.** While local mode is on, a build of Kore installed by
+  `kreateLocalPublish` takes the place of the released one; the pipeline never uses one.
+
 ## 1.1.2 - 2026-12-03
 
 ### Changed

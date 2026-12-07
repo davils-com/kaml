@@ -37,10 +37,10 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.davils:kaml-core:1.1.2")
-    implementation("com.davils:kaml-document:1.1.2")
-    implementation("com.davils:kaml-serialization:1.1.2")
-    implementation("com.davils:kaml-schema:1.1.2")
+    implementation("com.davils:kaml-core:1.1.3")
+    implementation("com.davils:kaml-document:1.1.3")
+    implementation("com.davils:kaml-serialization:1.1.3")
+    implementation("com.davils:kaml-schema:1.1.3")
 }
 ```
 
