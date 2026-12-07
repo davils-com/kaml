@@ -33,7 +33,7 @@ internal class StructureEncoder(
     override val options: ElementOptions get() = current
 
     override fun encodeElement(descriptor: SerialDescriptor, index: Int): Boolean {
-        current = collector.element(descriptor, index)
+        select(descriptor, index)
         return true
     }
 
@@ -48,12 +48,16 @@ internal class StructureEncoder(
     ) {
         val isOmitted = value == null && collector.isNullOmitted
         if (isOmitted) return
-        encodeElement(descriptor, index)
+        select(descriptor, index)
         if (value == null) encodeNull()
         value?.let { present -> encodeSerializableValue(serializer, present) }
     }
 
     override fun endStructure(descriptor: SerialDescriptor) {
         parent(context.created(collector.build()))
+    }
+
+    private fun select(descriptor: SerialDescriptor, index: Int) {
+        current = collector.element(descriptor, index)
     }
 }
