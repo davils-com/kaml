@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.davils.kaml.serialization
 
 import com.davils.kaml.core.diagnostic.YamlDiagnosticCode
@@ -22,13 +23,17 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import kotlinx.serialization.builtins.serializer
 
-private val beyondLineMap: String = "#" + "a".repeat(Limits.MAX_LINE_MAP_LENGTH)
+private fun beyondLineMap(): String {
+    val characters = CharArray(Limits.MAX_LINE_MAP_LENGTH + 1) { 'a' }
+    characters[0] = '#'
+    return characters.concatToString()
+}
 
 class DiagnosticTextTest : FunSpec({
     context("a text longer than a line map indexes") {
         test("is refused with a decoding exception that names its diagnostic") {
             val failure = shouldThrow<YamlDecodingException> {
-                YamlFormat.Default.decodeFromString(Int.serializer(), beyondLineMap)
+                YamlFormat.Default.decodeFromString(Int.serializer(), beyondLineMap())
             }
             failure.diagnostics.map { it.code } shouldContainExactly listOf(YamlDiagnosticCode.InputTooLong)
         }
