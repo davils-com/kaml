@@ -1,8 +1,8 @@
 # kaml
 
 kaml is the YAML library of Davils: a strict, lossless YAML 1.2 and 1.1 parser, emitter and document toolkit for
-Kotlin on the JVM and on WebAssembly (`wasmJs`), built on [Kore](https://github.com/davils-com/kore) and safe to feed
-with untrusted input. It is published under the [Apache License 2.0](LICENSE).
+Kotlin on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native, built on [Kore](https://github.com/davils-com/kore)
+and safe to feed with untrusted input. It is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
@@ -11,10 +11,12 @@ with untrusted input. It is published under the [Apache License 2.0](LICENSE).
 | `kaml-serialization` | `com.davils:kaml-serialization` | `YamlFormat` for kotlinx.serialization with positioned diagnostics, a closed registry for polymorphism and the conversion to and from `JsonElement` |
 | `kaml-schema` | `com.davils:kaml-schema` | JSON Schema: schemas derived from kotlinx.serialization descriptors, a typed schema model with a builder, a validator of drafts 2020-12, 2019-09 and 7 with exact numbers and linear-time patterns, diagnostics on the syntax tree, a registry without network access, associations and hints |
 
-kaml is a Kotlin Multiplatform library for two targets, `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the
-JVM it requires JDK 25, and every module is a named Java module: `com.davils.kaml.core`, `com.davils.kaml.document`,
-`com.davils.kaml.serialization` and `com.davils.kaml.schema`. On Wasm it is tested under Node.js and runs in the browser as well. Everything
-that reads or writes YAML is common code, so both targets give the same results.
+kaml is a Kotlin Multiplatform library for the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`,
+written for Kotlin 2.4 or newer. On the JVM it requires JDK 25, and every module is a named Java module:
+`com.davils.kaml.core`, `com.davils.kaml.document`, `com.davils.kaml.serialization` and `com.davils.kaml.schema`. On
+Wasm it is tested under Node.js and runs in the browser as well. The native targets cover Linux on x86_64, macOS on
+Apple silicon and Windows on x86_64. Everything that reads or writes YAML is common code, so every target gives the
+same results.
 
 ## Installation
 
@@ -44,8 +46,9 @@ dependencies {
 }
 ```
 
-Gradle picks the JVM or the Wasm variant from these coordinates. A Maven build names the JVM artifacts directly,
-such as `com.davils:kaml-core-jvm`.
+Gradle picks the variant of the target from these coordinates. A Maven build names the JVM artifacts directly,
+such as `com.davils:kaml-core-jvm`. The klibs of the native targets are published from 1.2.0 on as `-linuxx64`,
+`-macosarm64` and `-mingwx64`, such as `com.davils:kaml-core-linuxx64`.
 
 ## A short tour
 
@@ -135,7 +138,7 @@ keyword by keyword. A `JsonSchemaRegistry` compiles schemas of drafts 2020-12, 2
 to the schema, its resources and what a caller's loader returns, never to the network. Validation compares numbers
 exactly, runs patterns as the regular subset of ECMA-262 in linear time, reports a pattern outside it as unsupported,
 and stops at the limits of `JsonSchemaLimits` with an undecided result that is never valid. The official
-JSON-Schema-Test-Suite passes on the JVM and on Wasm.
+JSON-Schema-Test-Suite passes on every target.
 
 ## Security
 
@@ -150,9 +153,9 @@ vulnerability.
 ./gradlew check
 ```
 
-`check` compiles with warnings as errors, runs Detekt, the tests on the JVM and on Wasm under Node.js, Kover at 97 %,
-the API and semver check, the license header and changelog checks, Trivy and the Kreate assurance gate. It needs
-JDK 25 and the network. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+`check` compiles with warnings as errors, runs Detekt, the tests on the JVM, on Wasm under Node.js and on the native
+target of the host, Kover at 97 %, the API and semver check, the license header and changelog checks, Trivy and the
+Kreate assurance gate. It needs JDK 25 and the network. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 

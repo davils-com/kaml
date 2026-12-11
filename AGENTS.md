@@ -1,9 +1,9 @@
 # AGENTS.md
 
 Binding rules for every agent and every person working in this repository. kaml is the YAML library of Davils: a
-strict, lossless YAML 1.2 parser, emitter and document toolkit for Kotlin on the JVM and on WebAssembly (`wasmJs`),
-built on [Kore](https://github.com/davils-com/kore). It is published under the Apache License 2.0 and is built to the
-standard it is used for, with security first.
+strict, lossless YAML 1.2 parser, emitter and document toolkit for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on
+Kotlin/Native, built on [Kore](https://github.com/davils-com/kore). It is published under the Apache License 2.0 and
+is built to the standard it is used for, with security first.
 
 ## Repository
 
@@ -28,20 +28,27 @@ packages with public API, never an `internal` package.
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`. The Wasm tests run under Node.js;
-the published klib runs in the browser as well.
+Every module is a Kotlin Multiplatform library with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, all declared in `kaml.platform`. The Wasm tests run under Node.js; the published klib runs in the browser as
+well. Every host compiles the klibs of all three native targets, but the tests of a native target run only on a host
+of its operating system. The Kotlin/Native toolchain is resolved, verified and installed by Kreate through
+`kreateSettings.nativeToolchainRepository`; the compiler never downloads anything itself.
 
 - Code lives in `src/commonMain/kotlin` unless it needs the JVM. What only the JVM can offer, such as
   `java.math.BigInteger`, files, paths, threads and the other types of the JDK, lives in `src/jvmMain/kotlin`; a member
   of a common class that needs a JDK type becomes an extension function there.
 - The parser, the composer, the emitter and everything else that reads or writes YAML is common code. The JVM-only
   replacements of the original code, such as `java.nio.charset`, `IdentityHashMap` and `Regex`, are written in common
-  code instead, so both targets behave the same.
-- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and
-  `<Role>.wasmJs.kt`, and a parity test proves that both targets give the same result. kaml declares no `expect` or
-  `actual` class: they are a Beta language feature.
+  code instead, so every target behaves the same.
+- A platform difference hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
+  `<Role>.wasmJs.kt` and `<Role>.native.kt` in `src/nativeMain/kotlin`, and a parity test proves that every target
+  gives the same result. kaml declares no `expect` or `actual` class: they are a Beta language feature.
 - JavaScript interop is written with `js("...")` in `src/wasmJsMain/kotlin` only, behind a file-level
   `@file:OptIn(ExperimentalWasmJsInterop::class)`.
+- Native code has no Unicode categories of its own, so the `\p{…}` classes of the regular expressions of
+  `kaml-document` read them on the native targets from runs of code points generated from the JDK the build runs on.
+  A test on the JVM compares the runs with `Character.getType` for every code point and fails when a new JDK brings a
+  new version of Unicode; the runs are then generated anew.
 
 ## Verify
 
@@ -51,9 +58,9 @@ the published klib runs in the browser as well.
 
 Nothing is done until it is green. `check` compiles with warnings as errors (Kotlin with progressive mode and
 extra warnings, javac with `-Xlint:all -Werror`), runs Detekt with type resolution, the Kreate rule set and
-`allRules`, the tests on the JVM and on Wasm, Kover verification at 97 % of lines, branches and instructions, the API
-and semver check, the license header check, the changelog check, every Trivy scan and the Kreate assurance gate,
-which blocks on every finding. The gate reads OSV.dev and deps.dev and Trivy downloads its database, so `check` needs
+`allRules`, the tests on the JVM, on Wasm and on the native target of the host, Kover verification at 97 % of lines,
+branches and instructions, the API and semver check, the license header check, the changelog check, every Trivy scan
+and the Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and deps.dev and Trivy downloads its database, so `check` needs
 the network. The build runs on JDK 25; `gradle/gradle-daemon-jvm.properties` pins the daemon to it and toolchains are
 never downloaded.
 
@@ -131,7 +138,7 @@ a caller fails closed.
   converted in linear time, other radixes within `maxNumberLength`, and a scalar that is too long is never parsed as
   a number. JSON Schema compares and divides numbers exactly, in steps it charges to its budget. A structure keyed by
   input, such as mapping keys, duplicate detection, merges, diffs and redaction, is indexed in a total order, never by hash codes
-  alone, so colliding hash codes cannot make it quadratic on the JVM or on Wasm.
+  alone, so colliding hash codes cannot make it quadratic on any target.
 - **Escape untrusted text exactly once, at the sink.** Whatever shows text that may come from input, such as an
   exception message, a diagnostic, a `toString` or a report, writes it through `SafeText` of Kore, which escapes
   control, format and separator characters, bidirectional overrides and lone surrogates and bounds the length.
@@ -170,15 +177,15 @@ a caller fails closed.
 
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library; fakes come from `kore-testing` or a `fixture`.
 - One `context` per behaviour or function; test names read as sentences.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test,
-  even when that package holds a single test. A test that needs the JVM, through reflection, threads, files, Java
-  serialization, a JDK type or resources on the class path, lives in `src/jvmUnitTest/kotlin`; a test of common code
-  stays common wherever it can. A fixture lives in the `fixture` folder of the only subpackage that uses it, or in the
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in
+  the package of the code they test, even when that package holds a single test. A test that needs the JVM, through
+  reflection, threads, files, Java serialization, a JDK type or resources on the class path, lives in
+  `src/jvmUnitTest/kotlin`; a test of common code stays common wherever it can. A fixture lives in the `fixture` folder of the only subpackage that uses it, or in the
   shared `fixture` folder of the area; a `fixture` folder holds at least two files, so a lone fixture lives next to the
   tests that use it. `src/test` is rejected by the build.
 - The YAML test suite lives once, in `kaml-core/src/jvmUnitTest/resources`, and runs on the JVM; selected cases run
-  inline in `src/commonUnitTest/kotlin` on both targets. The JSON-Schema-Test-Suite lives as Kotlin sources in the
-  conformance fixture of `kaml-schema` and runs on both targets; its README in
+  inline in `src/commonUnitTest/kotlin` on every target. The JSON-Schema-Test-Suite lives as Kotlin sources in the
+  conformance fixture of `kaml-schema` and runs on every target; its README in
   `kaml-schema/src/commonUnitTest/resources/json-schema-test-suite` names the pinned tag and how the sources were made.
 - Property tests with adversarial generators for every parser and every security invariant: YAML, JSONPath, JSON
   Pointer and patches; emitting and parsing again gives the same graph; an incremental reparse gives the same tree as

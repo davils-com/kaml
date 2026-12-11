@@ -19,7 +19,8 @@ or by email to development@davils.com.
 
 Please include:
 
-- the affected kaml version, module, target (JVM or Wasm) and JDK or JavaScript host,
+- the affected kaml version, module, target (JVM, Wasm or a native target) and JDK, JavaScript host or operating
+  system,
 - a description of the impact — what an attacker gains,
 - the steps to reproduce it, ideally as a minimal YAML document and a Kotlin snippet or test,
 - any mitigation you are already aware of.
@@ -54,7 +55,7 @@ their KDoc lists every default and every hard upper bound.
 The following are **in scope**:
 
 - input within the configured limits that makes kaml use unbounded memory or CPU, superlinear time in the size of
-  the input, a stack overflow, or crash with an unexpected exception, on the JVM or on Wasm,
+  the input, a stack overflow, or crash with an unexpected exception, on the JVM, on Wasm or on Kotlin/Native,
 - a document whose aliases or merge keys expand beyond the alias budget without being refused,
 - an entry point that does work beyond a limit of `YamlLimits`, or a preset whose limits are unbounded,
 - untrusted text that reaches a message, a diagnostic, a report or a `toString` unescaped, so it can forge log lines
@@ -90,13 +91,15 @@ The following are **not** vulnerabilities in kaml:
   and `\t`. A literal backslash in free text is shown as it is, so input can display text that looks like an escape,
   but never a real control character. Right-to-left letters are shown as they are; a viewer may reorder the neutral
   characters around them.
-- Whether `SafeText` shows a code point as it is or as an escape follows the Unicode tables of the platform: the JDK
-  on the JVM and the JavaScript engine on Wasm, which may know newer code points. kaml's own decisions, such as which
-  anchors and plain scalars it writes, use fixed ranges of code points and are the same on both targets.
-- Wasm has no tree bins in its hash maps. kaml's own indexes of mapping keys, anchor names, tag handles, merges, diffs
-  and redaction are ordered and stay O(n log n) under colliding hash codes on both targets, but a `Map` that
-  kotlinx.serialization builds while decoding is a hash map. On Wasm, keys with colliding hash codes make it quadratic
-  within `maximumCollectionSize`; lower that limit for hostile input on Wasm.
+- Whether `SafeText` shows a code point as it is or as an escape, and which code points a `\p{…}` class of a
+  regular expression matches, follows the Unicode tables of the platform: the JDK on the JVM, the JavaScript engine on
+  Wasm, which may know newer code points, and on the native targets the tables of JDK 25 that Kore and kaml carry.
+  kaml's own decisions, such as which anchors and plain scalars it writes, use fixed ranges of code points and are
+  the same on every target.
+- Wasm and Kotlin/Native have no tree bins in their hash maps. kaml's own indexes of mapping keys, anchor names, tag
+  handles, merges, diffs and redaction are ordered and stay O(n log n) under colliding hash codes on every target, but
+  a `Map` that kotlinx.serialization builds while decoding is a hash map. On Wasm and on the native targets, keys with
+  colliding hash codes make it quadratic within `maximumCollectionSize`; lower that limit for hostile input there.
 - Binary, octal and hexadecimal integers are converted in time quadratic in their length, bounded by
   `maximumNumberLength` (at most 1,024 characters).
 - The incremental reparse of a syntax tree charges the node budget for the documents it parses again; composing the
