@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `kaml-schema` on the JVM and on Wasm is the one of 1.1.2.
 - **kaml takes part in local development with Kreate.** While local mode is on, a build of Kore installed by
   `kreateLocalPublish` takes the place of the released one; the pipeline never uses one.
+- **Deep values need a larger stack on Kotlin/Native.** At `YamlLimits.HARD_DEPTH` the encoding and decoding of
+  `kaml-serialization` need between 1 and 2 MiB of stack in an optimised binary, the emitter of `kaml-core` up to
+  768 KiB; the debug test binary needs up to 2 MiB for both. Windows reserves less for the main thread of an
+  executable, so the test binary of `mingwX64` reserves 8 MiB, as Linux and macOS give their main thread. The default
+  depth of 256 stays well within 1 MiB. SECURITY.md names the stack a deeper value needs.
 
 ## 1.1.2 - 2026-12-03
 

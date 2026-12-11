@@ -76,6 +76,10 @@ The following are **not** vulnerabilities in kaml:
   report those to the respective project,
 - an application that raises the limits of `YamlLimits` to their hard upper bounds and then runs out of memory
   within them,
+- on Kotlin/Native, a stack overflow of a thread with less than 2 MiB of stack while `kaml-serialization` encodes or
+  decodes a value nested deeper than the default `maximumDepth` of 256. At `YamlLimits.HARD_DEPTH` an optimised
+  binary needs between 1 and 2 MiB, more than a Windows executable reserves for its main thread by default; an
+  application that raises `maximumDepth` there runs kaml on a thread with a larger stack or keeps the default,
 - an application that does not mark a path as sensitive, or logs a value it read,
 - the behaviour of another YAML parser on YAML that kaml emitted correctly.
 
