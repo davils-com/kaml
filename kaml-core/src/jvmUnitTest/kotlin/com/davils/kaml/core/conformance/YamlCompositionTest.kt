@@ -16,28 +16,35 @@
 
 package com.davils.kaml.core.conformance
 
+import com.davils.kaml.core.Yaml
 import com.davils.kaml.core.YamlDuplicateKeys
 import com.davils.kaml.core.YamlParseResult
 import com.davils.kaml.core.conformance.fixture.JsonView
+import com.davils.kaml.core.conformance.fixture.SuiteCase
 import com.davils.kaml.core.conformance.fixture.SuiteCases
 import com.davils.kaml.core.yaml
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
+private fun isComposable(case: SuiteCase): Boolean = !case.isError && case.json != null
+
+private fun composesToItsJson(yaml: Yaml, case: SuiteCase) {
+    val result = yaml.parse(case.yaml)
+    val parsed = result.shouldBeInstanceOf<YamlParseResult.Parsed>()
+    val actual = parsed.stream.documents.map { document -> JsonView.of(document.root) }
+    val expected = JsonView.expected(case.json.orEmpty())
+
+    if (actual.none { it == null }) actual shouldBe expected
+}
+
 class YamlCompositionTest : FunSpec({
     val yaml = yaml { duplicateKeys = YamlDuplicateKeys.KeepLast }
 
     context("the representation graph of the yaml-test-suite") {
-        val composable = SuiteCases.all.filter { (val isError, val json) -> !isError && json != null }
-        composable.forEach { (val id, val text = yaml, val json) ->
-            test("$id composes to its JSON") {
-                val result = yaml.parse(text)
-                val parsed = result.shouldBeInstanceOf<YamlParseResult.Parsed>()
-                val actual = parsed.stream.documents.map { document -> JsonView.of(document.root) }
-                val expected = JsonView.expected(json.orEmpty())
-
-                if (actual.none { it == null }) actual shouldBe expected
+        SuiteCases.all.filter(::isComposable).forEach { case ->
+            test("${case.id} composes to its JSON") {
+                composesToItsJson(yaml, case)
             }
         }
     }

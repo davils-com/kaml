@@ -40,12 +40,12 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
     )
 
     fun events(source: YamlSource): YamlEventResult {
-        val [_, events, diagnostics] = read(source)
+        val [events, diagnostics] = read(source)
         return YamlEventResult(events, diagnostics)
     }
 
     fun parse(source: YamlSource): YamlParseResult {
-        (val events, val diagnostics, val isComplete) = read(source)
+        val [events, diagnostics, isComplete] = read(source)
         if (!isComplete) return YamlParseResult.Failed(diagnostics, YamlStream(emptyList()))
         return compose(events, diagnostics)
     }
@@ -74,7 +74,7 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
             maximumDiagnostics = limits.maximumDiagnostics,
             maximumNodes = limits.maximumNodes,
         )
-        (val events, val walked = diagnostics, val isComplete) = walk(text, root)
+        val [events, walked, exhaustion] = walk(text, root)
         val parserCodes = parserDiagnostics.mapTo(HashSet(), YamlDiagnostic::code)
         val walkDiagnostics = walked.filterNot { it.code in limitCodes && it.code in parserCodes }
         val combined = buildList {
@@ -84,10 +84,10 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
         }
         val diagnostics = capped(combined)
         return Reading(
-            root = root,
             events = events,
             diagnostics = diagnostics,
-            isComplete = isComplete,
+            isComplete = exhaustion == null,
+            root = root,
         )
     }
 
@@ -95,7 +95,8 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
         if (text.length > limits.maximumInputLength) {
             return YamlParseResult.Failed(tooLong().diagnostics, YamlStream(emptyList()))
         }
-        val [events, walked, exhaustion, isComplete] = walk(text, root)
+        val [events, walked, exhaustion] = walk(text, root)
+        val isComplete = exhaustion == null
         val kept = earlier.filterNot { it.code in walkerCodes || it == exhaustion }
         val keptCodes = kept.mapTo(HashSet(), YamlDiagnostic::code)
         val added = walked.filterNot { it.code in limitCodes && it.code in keptCodes }
@@ -114,12 +115,7 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
         }
         walker.stream(Located(root, 0))
         val diagnostics = walker.diagnostics + listOfNotNull(budget.exhaustion)
-        return Walk(
-            events = events,
-            diagnostics = diagnostics,
-            exhaustion = budget.exhaustion,
-            isComplete = !budget.isExhausted,
-        )
+        return Walk(events = events, diagnostics = diagnostics, exhaustion = budget.exhaustion)
     }
 
     private fun capped(diagnostics: List<YamlDiagnostic>): List<YamlDiagnostic> {
@@ -141,21 +137,20 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
             message = "The source is longer than ${limits.maximumInputLength} characters",
         )
         val empty = SyntaxParser.parse("").root
-        return Reading(root = empty, events = emptyList(), diagnostics = listOf(diagnostic), isComplete = false)
+        return Reading(events = emptyList(), diagnostics = listOf(diagnostic), isComplete = false, root = empty)
     }
 
     private data class Walk(
         val events: List<YamlEvent>,
         val diagnostics: List<YamlDiagnostic>,
         val exhaustion: YamlDiagnostic?,
-        val isComplete: Boolean,
     )
 
     data class Reading(
-        val root: GreenNode,
         val events: List<YamlEvent>,
         val diagnostics: List<YamlDiagnostic>,
         val isComplete: Boolean,
+        val root: GreenNode,
     )
 
     private companion object {

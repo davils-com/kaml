@@ -20,6 +20,7 @@ import com.davils.kaml.core.Yaml
 import com.davils.kaml.core.YamlParseResult
 import com.davils.kaml.core.compose.BlockScalarValues
 import com.davils.kaml.core.compose.FlowScalarValues
+import com.davils.kaml.core.compose.YamlPipeline
 import com.davils.kaml.core.diagnostic.YamlDiagnostic
 import com.davils.kaml.core.syntax.YamlSyntaxKind
 
@@ -30,10 +31,7 @@ internal object YamlSyntaxSupport {
         YamlSyntaxKind.DOUBLE_QUOTED_SCALAR to FlowScalarValues::doubleQuoted,
     )
 
-    fun parse(text: String, yaml: Yaml): YamlSyntaxParse {
-        val [root, _, diagnostics] = yaml.pipeline.readText(text)
-        return YamlSyntaxParse(root, diagnostics)
-    }
+    fun parse(text: String, yaml: Yaml): YamlSyntaxParse = syntaxOf(yaml.pipeline.readText(text))
 
     fun compose(yaml: Yaml, text: String, root: GreenNode, diagnostics: List<YamlDiagnostic>): YamlParseResult =
         yaml.pipeline.composeTree(text, root, diagnostics)
@@ -45,4 +43,7 @@ internal object YamlSyntaxSupport {
 
     fun blockScalarValue(header: String, content: String, parentIndent: Int): String =
         BlockScalarValues.value(header, content, parentIndent)
+
+    private fun syntaxOf(reading: YamlPipeline.Reading): YamlSyntaxParse =
+        YamlSyntaxParse(reading.root, reading.diagnostics)
 }

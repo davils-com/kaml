@@ -73,7 +73,7 @@ class TextDecodersTest : FunSpec({
     context("UTF-8") {
         test("decodes sequences of one to four bytes") {
             val bytes = "aä€$SUPPLEMENTARY".encodeToByteArray()
-            (val text, val firstInvalidByte) = TextDecoders.decode(bytes, YamlEncoding.Utf8)
+            val [text, firstInvalidByte] = TextDecoders.decode(bytes, YamlEncoding.Utf8)
 
             text shouldBe "aä€$SUPPLEMENTARY"
             firstInvalidByte.shouldBeNull()
@@ -82,7 +82,7 @@ class TextDecodersTest : FunSpec({
         invalidUtf8.forEach { [name, bad] ->
             test(refusal(name)) {
                 val bytes = bytesOf(LETTER_A, LETTER_B) + bad + bytesOf(LETTER_C)
-                (val text, val firstInvalidByte) = TextDecoders.decode(bytes, YamlEncoding.Utf8)
+                val [text, firstInvalidByte] = TextDecoders.decode(bytes, YamlEncoding.Utf8)
 
                 firstInvalidByte shouldBe PREFIX_BYTES
                 text shouldStartWith "ab$REPLACEMENT"
@@ -103,7 +103,7 @@ class TextDecodersTest : FunSpec({
 
         context("$utf16") {
             test("decodes a surrogate pair") {
-                (val text, val firstInvalidByte) = TextDecoders.decode(LETTER_AND_SUPPLEMENTARY.encodedAs(utf16), utf16)
+                val [text, firstInvalidByte] = TextDecoders.decode(LETTER_AND_SUPPLEMENTARY.encodedAs(utf16), utf16)
 
                 text shouldBe LETTER_AND_SUPPLEMENTARY
                 firstInvalidByte.shouldBeNull()
@@ -112,7 +112,7 @@ class TextDecodersTest : FunSpec({
             invalidUtf16.forEach { [name, units] ->
                 test(refusal(name)) {
                     val bytes = utf16Units(listOf(LETTER_A) + units, isBigEndian)
-                    (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf16)
+                    val [text, firstInvalidByte] = TextDecoders.decode(bytes, utf16)
 
                     firstInvalidByte shouldBe UTF16_UNIT
                     text shouldStartWith LETTER_AND_REPLACEMENT
@@ -121,7 +121,7 @@ class TextDecodersTest : FunSpec({
 
             test("refuses an odd number of bytes") {
                 val bytes = utf16Units(listOf(LETTER_A), isBigEndian) + bytesOf(LETTER_B)
-                (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf16)
+                val [text, firstInvalidByte] = TextDecoders.decode(bytes, utf16)
 
                 firstInvalidByte shouldBe UTF16_UNIT
                 text shouldBe LETTER_AND_REPLACEMENT
@@ -130,7 +130,7 @@ class TextDecodersTest : FunSpec({
 
         context("$utf32") {
             test("decodes a supplementary code point") {
-                (val text, val firstInvalidByte) = TextDecoders.decode(LETTER_AND_SUPPLEMENTARY.encodedAs(utf32), utf32)
+                val [text, firstInvalidByte] = TextDecoders.decode(LETTER_AND_SUPPLEMENTARY.encodedAs(utf32), utf32)
 
                 text shouldBe LETTER_AND_SUPPLEMENTARY
                 firstInvalidByte.shouldBeNull()
@@ -139,7 +139,7 @@ class TextDecodersTest : FunSpec({
             invalidUtf32.forEach { [name, units] ->
                 test(refusal(name)) {
                     val bytes = utf32Units(listOf(LETTER_A) + units, isBigEndian)
-                    (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf32)
+                    val [text, firstInvalidByte] = TextDecoders.decode(bytes, utf32)
 
                     firstInvalidByte shouldBe UTF32_UNIT
                     text shouldBe LETTER_AND_REPLACEMENT
@@ -148,7 +148,7 @@ class TextDecodersTest : FunSpec({
 
             test("refuses a truncated unit") {
                 val bytes = utf32Units(listOf(LETTER_A), isBigEndian) + bytesOf(0, 0)
-                (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf32)
+                val [text, firstInvalidByte] = TextDecoders.decode(bytes, utf32)
 
                 firstInvalidByte shouldBe UTF32_UNIT
                 text shouldBe LETTER_AND_REPLACEMENT

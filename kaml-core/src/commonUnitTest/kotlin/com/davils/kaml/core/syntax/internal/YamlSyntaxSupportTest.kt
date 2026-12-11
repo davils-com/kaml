@@ -36,7 +36,7 @@ class YamlSyntaxSupportTest : FunSpec({
 
     context("parse") {
         test("returns the lossless tree of a text") {
-            (val root, val diagnostics) = YamlSyntaxSupport.parse("a: 1 # note", yaml)
+            val [root, diagnostics] = YamlSyntaxSupport.parse("a: 1 # note", yaml)
 
             root.text shouldBe "a: 1 # note"
             diagnostics shouldBe emptyList()
@@ -51,7 +51,7 @@ class YamlSyntaxSupportTest : FunSpec({
 
     context("compose") {
         test("composes a tree into a stream") {
-            (val root, val diagnostics) = YamlSyntaxSupport.parse("a: 1", yaml)
+            val [root, diagnostics] = YamlSyntaxSupport.parse("a: 1", yaml)
             val result = YamlSyntaxSupport.compose(
                 yaml = yaml,
                 text = "a: 1",
@@ -65,7 +65,7 @@ class YamlSyntaxSupportTest : FunSpec({
         }
 
         test("keeps the problems of the tree") {
-            (val root, val diagnostics) = YamlSyntaxSupport.parse(UNCLOSED, yaml)
+            val [root, diagnostics] = YamlSyntaxSupport.parse(UNCLOSED, yaml)
             val result = YamlSyntaxSupport.compose(
                 yaml = yaml,
                 text = UNCLOSED,

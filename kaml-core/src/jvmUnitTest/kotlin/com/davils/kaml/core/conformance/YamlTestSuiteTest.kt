@@ -18,6 +18,7 @@ package com.davils.kaml.core.conformance
 
 import com.davils.kaml.core.compose.EventReading
 import com.davils.kaml.core.conformance.fixture.EventNotation
+import com.davils.kaml.core.conformance.fixture.SuiteCase
 import com.davils.kaml.core.conformance.fixture.SuiteCases
 import com.davils.kore.core.validation.violation.Severity
 import io.kotest.core.spec.style.FunSpec
@@ -25,19 +26,23 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 
+private fun readsAsTheSuiteExpects(case: SuiteCase) {
+    val [root, events, diagnostics] = EventReading.of(case.yaml)
+    val errors = diagnostics.filter { it.severity == Severity.Error }
+
+    root.text shouldBe case.yaml
+    if (case.isError) errors.shouldNotBeEmpty()
+    if (!case.isError) {
+        errors.shouldBeEmpty()
+        EventNotation.of(events) shouldBe case.events.orEmpty().trimEnd()
+    }
+}
+
 class YamlTestSuiteTest : FunSpec({
     context("the yaml-test-suite") {
-        SuiteCases.all.forEach { (val id, val name, val text = yaml, val expectedEvents = events, val isError) ->
-            test("$id $name") {
-                val [root, events, diagnostics] = EventReading.of(text)
-                val errors = diagnostics.filter { it.severity == Severity.Error }
-
-                root.text shouldBe text
-                if (isError) errors.shouldNotBeEmpty()
-                if (!isError) {
-                    errors.shouldBeEmpty()
-                    EventNotation.of(events) shouldBe expectedEvents.orEmpty().trimEnd()
-                }
+        SuiteCases.all.forEach { case ->
+            test("${case.id} ${case.name}") {
+                readsAsTheSuiteExpects(case)
             }
         }
     }
