@@ -147,6 +147,11 @@ style:
   MaxLineLength:
     maxLineLength: 120
     excludeCommentStatements: false
+  # IntelliJ asks to destructure every value that is only read through its properties. The walk of the pipeline, the
+  # drafts of the JSON-Schema-Test-Suite and the cases of the yaml-test-suite are read with four and five of their
+  # values, so a destructuring of them names that many.
+  DestructuringDeclarationWithTooManyEntries:
+    maxDestructuringEntries: 5
   ForbiddenMethodCall:
     active: true
     methods:
