@@ -15,6 +15,8 @@
  */
 package com.davils.kaml.core.fixture
 
+import io.kotest.common.Platform
+import io.kotest.common.platform
 import io.kotest.matchers.comparables.shouldBeLessThan
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -57,3 +59,5 @@ private fun timeOf(text: String, read: (String) -> Unit): Double {
     }
     return maxOf(a = elapsed, b = 1L).toDouble() / repeats
 }
+
+internal val BITS_FEWER_ON_NATIVE: Int = 2.takeIf { platform == Platform.Native } ?: 0

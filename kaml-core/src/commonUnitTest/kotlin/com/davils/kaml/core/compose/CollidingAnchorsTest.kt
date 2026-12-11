@@ -17,6 +17,7 @@
 package com.davils.kaml.core.compose
 
 import com.davils.kaml.core.Yaml
+import com.davils.kaml.core.fixture.BITS_FEWER_ON_NATIVE
 import com.davils.kaml.core.fixture.collidingWord
 import com.davils.kaml.core.fixture.root
 import com.davils.kaml.core.fixture.stream
@@ -34,11 +35,11 @@ import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val FEW_BITS: Int = 10
-private const val MANY_BITS: Int = 13
+private val FEW_BITS: Int = 10 - BITS_FEWER_ON_NATIVE
+private val MANY_BITS: Int = 13 - BITS_FEWER_ON_NATIVE
 private const val MOST_GROWTH: Double = 24.0
 private const val LINE_BREAK: String = "\n"
-private const val FEW: Int = 1 shl FEW_BITS
+private val FEW: Int = 1 shl FEW_BITS
 
 private fun words(bits: Int): List<String> = List(1 shl bits) { index -> collidingWord(bits, index) }
 

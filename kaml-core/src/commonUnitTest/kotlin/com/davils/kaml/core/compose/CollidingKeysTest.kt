@@ -19,6 +19,7 @@ package com.davils.kaml.core.compose
 import com.davils.kaml.core.Yaml
 import com.davils.kaml.core.YamlDuplicateKeys
 import com.davils.kaml.core.diagnostic.YamlDiagnosticCode
+import com.davils.kaml.core.fixture.BITS_FEWER_ON_NATIVE
 import com.davils.kaml.core.fixture.collidingText
 import com.davils.kaml.core.fixture.problems
 import com.davils.kaml.core.fixture.root
@@ -34,8 +35,8 @@ import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val FEW: Int = 1_000
-private const val MANY: Int = 8_000
+private val FEW: Int = 1_000 shr BITS_FEWER_ON_NATIVE
+private val MANY: Int = 8_000 shr BITS_FEWER_ON_NATIVE
 private const val MOST_GROWTH: Double = 24.0
 private const val PREFIX: String = "kkkkkkkkkkkkkkkk"
 private const val LINE_BREAK: String = "\n"
