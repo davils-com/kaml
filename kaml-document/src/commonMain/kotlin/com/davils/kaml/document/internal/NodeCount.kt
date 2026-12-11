@@ -28,11 +28,11 @@ internal class NodeCount(private val budget: WorkBudget, private val maximumDept
         val pending = ArrayDeque<Pending>()
         pending.addLast(Pending(node = node, depth = depth))
         while (pending.isNotEmpty()) {
-            val current = pending.removeLast()
+            val [visited, visitedDepth] = pending.removeLast()
             budget.chargeOrFail()
-            if (current.depth > maximumDepth) throw YamlDocumentLimitException(DEPTH)
-            val childDepth = current.depth + 1
-            childrenOf(current.node).forEach { child -> pending.addLast(Pending(node = child, depth = childDepth)) }
+            if (visitedDepth > maximumDepth) throw YamlDocumentLimitException(DEPTH)
+            val childDepth = visitedDepth + 1
+            childrenOf(visited).forEach { child -> pending.addLast(Pending(node = child, depth = childDepth)) }
         }
     }
 

@@ -62,9 +62,9 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
     fun whole(node: YamlNode, layer: String, depth: Int): Traced = Traced.Whole(markers.stripped(node, depth), layer)
 
     private fun mergedMapping(base: Traced, mapping: YamlNode.Mapping, overlay: Overlay): Traced {
-        val members = membersOf(base) ?: return whole(mapping, overlay.layer, overlay.pattern.tokens.size)
-        mapping.entries.forEach { entry -> withEntry(members.slots, entry, overlay) }
-        return Traced.Members(members.template, members.slots, overlay.layer)
+        val [template, slots] = membersOf(base) ?: return whole(mapping, overlay.layer, overlay.pattern.tokens.size)
+        mapping.entries.forEach { entry -> withEntry(slots, entry, overlay) }
+        return Traced.Members(template, slots, overlay.layer)
     }
 
     private fun membersOf(traced: Traced): Traced.Members? = when (traced) {

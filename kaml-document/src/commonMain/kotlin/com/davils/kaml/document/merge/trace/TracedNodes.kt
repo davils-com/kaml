@@ -39,9 +39,9 @@ internal class TracedNodes(private val count: NodeCount) {
 
             is Traced.Members -> GraphNodes.withEntries(
                 traced.template,
-                traced.entries.map { entry ->
-                    val child = pointer.child(Members.tokenOf(entry.key))
-                    YamlEntry(key = entry.key, value = built(entry.value, child, origins))
+                traced.entries.map { [key, value] ->
+                    val child = pointer.child(Members.tokenOf(key))
+                    YamlEntry(key = key, value = built(value, child, origins))
                 },
                 traced.template.anchor,
             )

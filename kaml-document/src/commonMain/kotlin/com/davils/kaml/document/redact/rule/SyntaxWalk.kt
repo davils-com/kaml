@@ -44,14 +44,13 @@ internal class SyntaxWalk(tree: YamlSyntaxTree, budget: WorkBudget, maximumDepth
         val pending = ArrayDeque<Pending>()
         tree.documents.forEach { document -> pending.addLast(Pending(value = document.root, depth = 0)) }
         while (pending.isNotEmpty()) {
-            val current = pending.removeLast()
+            val [value, depth] = pending.removeLast()
             budget.chargeOrFail()
-            if (current.depth > maximumDepth) throw YamlDocumentLimitException("maximumDepth")
-            val value = current.value
+            if (depth > maximumDepth) throw YamlDocumentLimitException("maximumDepth")
             nodes.add(value.node.range, value.node)
             (value as? YamlValueSyntax.Scalar)?.let(foundScalars::add)
             (value as? YamlValueSyntax.Mapping)?.let(foundMappings::add)
-            val childDepth = current.depth + 1
+            val childDepth = depth + 1
             childrenOf(value).forEach { child -> pending.addLast(Pending(value = child, depth = childDepth)) }
         }
         scalars = foundScalars
