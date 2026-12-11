@@ -20,6 +20,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val RUNS: String = "0000Cc 0041Lu 005BPo 0061Ll"
+private const val LAST_CODE_POINT: Int = 0x10FFFF
+private const val LINE_SEPARATOR: Int = 0x2028
+private const val GRINNING_FACE: Int = 0x1F600
 
 class CategoryRunsTest : FunSpec({
     context("the category of a code point") {
@@ -35,12 +38,12 @@ class CategoryRunsTest : FunSpec({
         }
 
         test("is the category of the last run up to the last code point") {
-            runs.categoryOf(0x10FFFF) shouldBe "Ll"
+            runs.categoryOf(LAST_CODE_POINT) shouldBe "Ll"
         }
 
         test("is unassigned for a value outside the code points") {
             runs.categoryOf(-1) shouldBe "Cn"
-            runs.categoryOf(0x110000) shouldBe "Cn"
+            runs.categoryOf(LAST_CODE_POINT + 1) shouldBe "Cn"
         }
     }
 
@@ -51,8 +54,8 @@ class CategoryRunsTest : FunSpec({
             runs.categoryOf('a'.code) shouldBe "Ll"
             runs.categoryOf('Ä'.code) shouldBe "Lu"
             runs.categoryOf('7'.code) shouldBe "Nd"
-            runs.categoryOf(0x2028) shouldBe "Zl"
-            runs.categoryOf(0x1F600) shouldBe "So"
+            runs.categoryOf(LINE_SEPARATOR) shouldBe "Zl"
+            runs.categoryOf(GRINNING_FACE) shouldBe "So"
         }
     }
 })
