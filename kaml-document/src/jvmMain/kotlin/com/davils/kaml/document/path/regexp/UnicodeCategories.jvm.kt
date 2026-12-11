@@ -49,7 +49,8 @@ private val categories: Map<Int, String> = mapOf(
     Character.UNASSIGNED.toInt() to "Cn",
 )
 
+internal fun generalCategoryOf(codePoint: Int): String = categories[Character.getType(codePoint)].orEmpty()
+
 internal actual fun categoryTest(category: String): (Int) -> Boolean = { codePoint ->
-    val actual = categories[Character.getType(codePoint)].orEmpty()
-    actual.startsWith(category)
+    generalCategoryOf(codePoint).startsWith(category)
 }
