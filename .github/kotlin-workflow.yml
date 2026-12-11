@@ -33,10 +33,11 @@ check:
 
 policy:
   # Line breaks and the default charset differ on Windows, and kaml reads and writes text, so develop, main and a tag
-  # run there too.
+  # run there too. develop also runs on macOS, the only host whose tests reach the macosArm64 target. kotlin-workflow
+  # makes it an optional runner there, which runs only the tests of its own platform and holds nothing up.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
@@ -77,6 +78,15 @@ release:
       - path: com/davils/kaml-core-wasm-js
         artifact: kaml-core-wasm-js
         task: ":kaml-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaml-core-linuxx64
+        artifact: kaml-core-linuxx64
+        task: ":kaml-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaml-core-macosarm64
+        artifact: kaml-core-macosarm64
+        task: ":kaml-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaml-core-mingwx64
+        artifact: kaml-core-mingwx64
+        task: ":kaml-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kaml-core
         artifact: kaml-core
         task: ":kaml-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -86,6 +96,15 @@ release:
       - path: com/davils/kaml-document-wasm-js
         artifact: kaml-document-wasm-js
         task: ":kaml-document:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaml-document-linuxx64
+        artifact: kaml-document-linuxx64
+        task: ":kaml-document:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaml-document-macosarm64
+        artifact: kaml-document-macosarm64
+        task: ":kaml-document:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaml-document-mingwx64
+        artifact: kaml-document-mingwx64
+        task: ":kaml-document:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kaml-document
         artifact: kaml-document
         task: ":kaml-document:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -95,6 +114,15 @@ release:
       - path: com/davils/kaml-serialization-wasm-js
         artifact: kaml-serialization-wasm-js
         task: ":kaml-serialization:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaml-serialization-linuxx64
+        artifact: kaml-serialization-linuxx64
+        task: ":kaml-serialization:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaml-serialization-macosarm64
+        artifact: kaml-serialization-macosarm64
+        task: ":kaml-serialization:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaml-serialization-mingwx64
+        artifact: kaml-serialization-mingwx64
+        task: ":kaml-serialization:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kaml-serialization
         artifact: kaml-serialization
         task: ":kaml-serialization:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -104,6 +132,15 @@ release:
       - path: com/davils/kaml-schema-wasm-js
         artifact: kaml-schema-wasm-js
         task: ":kaml-schema:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaml-schema-linuxx64
+        artifact: kaml-schema-linuxx64
+        task: ":kaml-schema:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaml-schema-macosarm64
+        artifact: kaml-schema-macosarm64
+        task: ":kaml-schema:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaml-schema-mingwx64
+        artifact: kaml-schema-mingwx64
+        task: ":kaml-schema:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kaml-schema
         artifact: kaml-schema
         task: ":kaml-schema:publishKotlinMultiplatformPublicationToDavilsRepository"
