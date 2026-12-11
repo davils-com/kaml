@@ -90,8 +90,8 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
             problem(location.child(keyword), JsonSchemaViolationCodes.INVALID_KEYWORD, message)
         }
         val typed = members.filter { member -> member.name in TypedKeywords.all }
-        val subschemas = typed.filter { member -> member.name in TypedKeywords.SCHEMA }.mapNotNull { member ->
-            schemaOf(member.value, location.child(member.name))?.let { schema -> member.name to schema }
+        val subschemas = typed.filter { member -> member.name in TypedKeywords.SCHEMA }.mapNotNull { [name, value] ->
+            schemaOf(value, location.child(name))?.let { schema -> name to schema }
         }
         val lists = typed.filter { member -> member.name in TypedKeywords.SCHEMAS }.map { member ->
             member.name to schemaListOf(member, location.child(member.name))
@@ -99,11 +99,11 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         val maps = typed.filter { member -> member.name in TypedKeywords.SCHEMA_MAP }.map { member ->
             member.name to schemaMapOf(member, location.child(member.name))
         }
-        val numbers = typed.filter { member -> member.name in NUMERIC }.mapNotNull { member ->
-            numberOf(member.value)?.let { number -> member.name to number }
+        val numbers = typed.filter { member -> member.name in NUMERIC }.mapNotNull { [name, value] ->
+            numberOf(value)?.let { number -> name to number }
         }
-        val nameMaps = typed.filter { member -> member.name in TypedKeywords.NAMES_MAP }.map { member ->
-            member.name to nameMapOf(member.value)
+        val nameMaps = typed.filter { member -> member.name in TypedKeywords.NAMES_MAP }.map { [name, value] ->
+            name to nameMapOf(value)
         }
         val parts = ObjectParts(
             node = mapping,
@@ -114,10 +114,7 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
             nameMaps = nameMaps.toMap(),
             keywords = names.immutableList(),
             extensions = KeyedView(
-                members.filter { member -> member.name !in TypedKeywords.all }.map { member ->
-                    member.name to
-                        member.value
-                },
+                members.filter { member -> member.name !in TypedKeywords.all }.map { [name, value] -> name to value },
             ),
         )
         return JsonSchemaObject(parts)
@@ -139,8 +136,8 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         val mapping = member.value as? YamlNode.Mapping
         if (mapping == null) problem(location, JsonSchemaViolationCodes.INVALID_KEYWORD, NOT_A_MAP)
         val members = mapping?.let(Instances::membersOf).orEmpty()
-        val entries = members.mapNotNull { entry ->
-            schemaOf(entry.value, location.child(entry.name))?.let { schema -> entry.name to schema }
+        val entries = members.mapNotNull { [name, value] ->
+            schemaOf(value, location.child(name))?.let { schema -> name to schema }
         }
         return KeyedView(entries)
     }
@@ -153,9 +150,9 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
     private fun nameMapOf(node: YamlNode): Map<String, List<String>> {
         val members = (node as? YamlNode.Mapping)?.let(Instances::membersOf).orEmpty()
         return KeyedView(
-            members.map { member ->
-                val names = (member.value as? YamlNode.Sequence)?.items.orEmpty().mapNotNull(Instances::textOf)
-                member.name to names.immutableList()
+            members.map { [name, value] ->
+                val names = (value as? YamlNode.Sequence)?.items.orEmpty().mapNotNull(Instances::textOf)
+                name to names.immutableList()
             },
         )
     }

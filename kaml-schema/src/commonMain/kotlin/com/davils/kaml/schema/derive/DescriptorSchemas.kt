@@ -157,10 +157,10 @@ internal class DescriptorSchemas(
     private fun classOf(descriptor: SerialDescriptor, extra: List<Pair<String, YamlNode>>, depth: Int): YamlNode {
         val properties = (0 until descriptor.elementsCount).map { index -> propertyOf(descriptor, index, depth) }
         val required = extra.map { [name, _] -> name } +
-            properties.filter { property -> property.isRequired && property.aliases.isEmpty() }.map(
+            properties.filter { (val aliases, val isRequired) -> isRequired && aliases.isEmpty() }.map(
                 DerivedProperty::name,
             )
-        val alternatives = properties.filter { property -> property.isRequired && property.aliases.isNotEmpty() }
+        val alternatives = properties.filter { (val aliases, val isRequired) -> isRequired && aliases.isNotEmpty() }
         val members = listOfNotNull(
             TYPE to yamlScalar(OBJECT),
             PROPERTIES to mapping(extra + properties.flatMap(DerivedProperty::entries)),
@@ -260,7 +260,7 @@ internal class DescriptorSchemas(
 
     private fun membersOf(schema: YamlNode): List<Pair<String, YamlNode>> {
         val mapping = schema as? YamlNode.Mapping ?: return listOf(NOT to mapping(emptyList()))
-        return Instances.membersOf(mapping).map { member -> member.name to member.value }
+        return Instances.membersOf(mapping).map { [name, value] -> name to value }
     }
 
     private companion object {

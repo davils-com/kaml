@@ -228,9 +228,10 @@ public class JsonSchemaLimits internal constructor(builder: JsonSchemaLimitsBuil
      * @return the limits as text.
      * @since 1.1.0
      */
-    override fun toString(): String = bounds.joinToString(prefix = "JsonSchemaLimits(", postfix = ")") { bound ->
-        bound.property.name + "=" + bound.value
-    }
+    override fun toString(): String =
+        bounds.joinToString(prefix = "JsonSchemaLimits(", postfix = ")") { [property, value] ->
+            property.name + "=" + value
+        }
 
     private fun ValidationScope.bounded(bound: Bound) {
         val value = bound.value

@@ -94,12 +94,12 @@ internal class ObjectKeywords(private val evaluator: Evaluator) {
         tokens: (String) -> List<String>,
     ): Outcome {
         val outcomes = indices.map { index ->
-            val member = members[index]
+            val [name, value] = members[index]
             val outcome = evaluator.child(
                 frame = frame,
-                schemaTokens = tokens(member.name),
-                instance = member.value,
-                instanceToken = member.name,
+                schemaTokens = tokens(name),
+                instance = value,
+                instanceToken = name,
             )
             outcome.withoutAnnotations()
         }

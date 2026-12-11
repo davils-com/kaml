@@ -46,12 +46,12 @@ internal class UnevaluatedKeywords(private val evaluator: Evaluator) {
         val members = Instances.membersOf(instance)
         val remaining = members.indices.filterNot { index -> index in sofar.properties }
         val outcomes = remaining.map { index ->
-            val member = members[index]
+            val [name, value] = members[index]
             val outcome = evaluator.child(
                 frame = frame,
                 schemaTokens = listOf(UNEVALUATED_PROPERTIES),
-                instance = member.value,
-                instanceToken = member.name,
+                instance = value,
+                instanceToken = name,
             )
             outcome.withoutAnnotations()
         }

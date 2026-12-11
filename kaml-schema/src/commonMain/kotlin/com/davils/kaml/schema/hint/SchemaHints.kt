@@ -70,8 +70,8 @@ internal class SchemaHints(index: SchemaIndex, limits: JsonSchemaLimits) {
 
     private fun descriptionsOf(node: YamlNode.Mapping): List<Pair<String, String>> {
         val properties = node[PROPERTIES] as? YamlNode.Mapping ?: return emptyList()
-        return Instances.membersOf(properties).mapNotNull { member ->
-            Instances.textOf(member.value[DESCRIPTION])?.let { text -> member.name to text }
+        return Instances.membersOf(properties).mapNotNull { [name, value] ->
+            Instances.textOf(value[DESCRIPTION])?.let { text -> name to text }
         }
     }
 

@@ -63,13 +63,13 @@ internal class CanonicalJson(
         val members = Instances.membersOf(node)
         val sorted = members.sortedBy(Member::name)
         text.append('{')
-        val isWritten = sorted.all { member ->
+        val isWritten = sorted.all { [name, value] ->
             text.append(',')
-            text.append(member.name.length)
+            text.append(name.length)
             text.append(':')
-            text.append(member.name)
+            text.append(name)
             text.append('=')
-            write(member.value, text, depth + 1)
+            write(value, text, depth + 1)
         }
         text.append('}')
         return isWritten && budget.tryCharge(members.size.toLong())

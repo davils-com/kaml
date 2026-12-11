@@ -134,10 +134,10 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         val isNewResource = identified.baseUri != parent.baseUri || isResourceRoot
         val declared = Instances.textOf(schema[Keywords.SCHEMA])?.takeIf { isNewResource }
         val inherited = DialectChoice(identified.dialect, identified.vocabularies)
-        val dialect = declared?.let { uri -> dialectOf(uri, address) } ?: inherited
+        val [dialect, vocabularies] = declared?.let { uri -> dialectOf(uri, address) } ?: inherited
         val scope = identified.copy(
-            dialect = dialect.dialect,
-            vocabularies = dialect.vocabularies,
+            dialect = dialect,
+            vocabularies = vocabularies,
             resource = address.takeIf { isNewResource } ?: identified.resource,
         )
         anchored(address, schema, scope)

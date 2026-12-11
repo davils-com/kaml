@@ -66,12 +66,12 @@ internal class SchemaLoading(
         var attempt = attempt(schema, uri)
         var isProgressing = true
         while (attempt is LoadAttempt.Pending && isProgressing) {
-            val build = attempt.build
-            val upgrades = build.missing.filter(::isMetaSchema)
+            (val missing, val missingMetaSchemas) = attempt.build
+            val upgrades = missing.filter(::isMetaSchema)
             upgrades.forEach(::upgrade)
-            val wanted = (build.missing + build.missingMetaSchemas).filter { base -> base !in tried }
+            val wanted = (missing + missingMetaSchemas).filter { base -> base !in tried }
             isProgressing = wanted.isNotEmpty() || upgrades.isNotEmpty()
-            wanted.forEach { base -> fetch(base, base in build.missing, loader) }
+            wanted.forEach { base -> fetch(base, base in missing, loader) }
             attempt = attempt(schema, uri)
         }
         return when (attempt) {
@@ -154,8 +154,8 @@ internal class SchemaLoading(
     }
 
     private fun unresolved(attempt: LoadAttempt.Pending): JsonSchemaReading {
-        val build = attempt.build
-        return JsonSchemaReading.Unresolved(build.unresolved + build.missingMetaSchemas)
+        (val unresolved, val missingMetaSchemas) = attempt.build
+        return JsonSchemaReading.Unresolved(unresolved + missingMetaSchemas)
     }
 
     private fun parsed(text: String): YamlNode? {

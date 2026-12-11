@@ -35,7 +35,7 @@ internal class KeyedView<V : Any>(pairs: List<Pair<String, V>>) : AbstractMap<St
         override val size: Int get() = pairs.size
 
         override fun iterator(): Iterator<Map.Entry<String, V>> {
-            val entries = pairs.map { pair -> Entry(key = pair.first, value = pair.second) }
+            val entries = pairs.map { [key, value] -> Entry(key = key, value = value) }
             return entries.iterator()
         }
     }

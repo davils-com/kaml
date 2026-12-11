@@ -88,7 +88,7 @@ internal object ObjectRules {
     private fun childrenOf(node: YamlNode, location: JsonPointer): List<Pair<YamlNode, JsonPointer>> = when (node) {
         is YamlNode.Scalar -> emptyList()
         is YamlNode.Sequence -> node.items.mapIndexed { index, item -> item to location.child(index.toString()) }
-        is YamlNode.Mapping -> schemaMembersOf(node).map { member -> member.value to location.child(member.name) }
+        is YamlNode.Mapping -> schemaMembersOf(node).map { [name, value] -> value to location.child(name) }
     }
 
     private fun schemaMembersOf(mapping: YamlNode.Mapping): List<Member> {
