@@ -73,9 +73,9 @@ internal object TextDecoders {
     private fun utf8(bytes: ByteArray, output: Output) {
         var index = 0
         while (index < bytes.size && output.isOpen) {
-            val sequence = utf8Sequence(bytes, index)
-            output.add(codePoint = sequence.codePoint, byteIndex = index)
-            index += sequence.length
+            val [codePoint, length] = utf8Sequence(bytes, index)
+            output.add(codePoint = codePoint, byteIndex = index)
+            index += length
         }
     }
 
@@ -112,9 +112,9 @@ internal object TextDecoders {
     private fun utf16(bytes: ByteArray, isBigEndian: Boolean, output: Output) {
         var index = 0
         while (index < bytes.size && output.isOpen) {
-            val sequence = utf16Sequence(bytes, index, isBigEndian)
-            output.add(codePoint = sequence.codePoint, byteIndex = index)
-            index += sequence.length
+            val [codePoint, length] = utf16Sequence(bytes, index, isBigEndian)
+            output.add(codePoint = codePoint, byteIndex = index)
+            index += length
         }
     }
 

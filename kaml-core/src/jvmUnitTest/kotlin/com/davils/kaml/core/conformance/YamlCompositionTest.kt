@@ -29,12 +29,13 @@ class YamlCompositionTest : FunSpec({
     val yaml = yaml { duplicateKeys = YamlDuplicateKeys.KeepLast }
 
     context("the representation graph of the yaml-test-suite") {
-        SuiteCases.all.filter { case -> !case.isError && case.json != null }.forEach { case ->
-            test("${case.id} composes to its JSON") {
-                val result = yaml.parse(case.yaml)
+        val composable = SuiteCases.all.filter { (val isError, val json) -> !isError && json != null }
+        composable.forEach { (val id, val text = yaml, val json) ->
+            test("$id composes to its JSON") {
+                val result = yaml.parse(text)
                 val parsed = result.shouldBeInstanceOf<YamlParseResult.Parsed>()
                 val actual = parsed.stream.documents.map { document -> JsonView.of(document.root) }
-                val expected = JsonView.expected(case.json.orEmpty())
+                val expected = JsonView.expected(json.orEmpty())
 
                 if (actual.none { it == null }) actual shouldBe expected
             }
@@ -42,9 +43,9 @@ class YamlCompositionTest : FunSpec({
     }
 
     context("emitting the representation graph of the yaml-test-suite") {
-        SuiteCases.all.filter { case -> !case.isError }.forEach { case ->
-            test("${case.id} reads back from its emitted text") {
-                val parsed = yaml.parse(case.yaml) as? YamlParseResult.Parsed
+        SuiteCases.all.filter { case -> !case.isError }.forEach { [id, _, text] ->
+            test("$id reads back from its emitted text") {
+                val parsed = yaml.parse(text) as? YamlParseResult.Parsed
                 val stream = parsed?.stream
                 if (stream != null) {
                     val emitted = yaml.emit(stream)

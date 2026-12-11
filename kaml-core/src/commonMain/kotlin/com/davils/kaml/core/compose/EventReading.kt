@@ -29,12 +29,12 @@ internal data class EventReading(
 ) {
     companion object {
         fun of(text: String): EventReading {
-            val syntax = SyntaxParser.parse(text)
+            val [root, parserDiagnostics] = SyntaxParser.parse(text)
             val events = ArrayList<YamlEvent>()
             val walker = EventWalker(text = text, maximumDiagnostics = YamlLimits.HARD_DIAGNOSTICS, sink = events::add)
-            walker.stream(Located(syntax.root, 0))
-            val diagnostics = (syntax.diagnostics + walker.diagnostics).sortedBy { it.range }
-            return EventReading(root = syntax.root, events = events, diagnostics = diagnostics)
+            walker.stream(Located(root, 0))
+            val diagnostics = (parserDiagnostics + walker.diagnostics).sortedBy { it.range }
+            return EventReading(root = root, events = events, diagnostics = diagnostics)
         }
     }
 }

@@ -27,16 +27,16 @@ import io.kotest.matchers.shouldBe
 
 class YamlTestSuiteTest : FunSpec({
     context("the yaml-test-suite") {
-        SuiteCases.all.forEach { case ->
-            test("${case.id} ${case.name}") {
-                val reading = EventReading.of(case.yaml)
-                val errors = reading.diagnostics.filter { it.severity == Severity.Error }
+        SuiteCases.all.forEach { (val id, val name, val text = yaml, val expectedEvents = events, val isError) ->
+            test("$id $name") {
+                val [root, events, diagnostics] = EventReading.of(text)
+                val errors = diagnostics.filter { it.severity == Severity.Error }
 
-                reading.root.text shouldBe case.yaml
-                if (case.isError) errors.shouldNotBeEmpty()
-                if (!case.isError) {
+                root.text shouldBe text
+                if (isError) errors.shouldNotBeEmpty()
+                if (!isError) {
                     errors.shouldBeEmpty()
-                    EventNotation.of(reading.events) shouldBe case.events.orEmpty().trimEnd()
+                    EventNotation.of(events) shouldBe expectedEvents.orEmpty().trimEnd()
                 }
             }
         }

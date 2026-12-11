@@ -40,9 +40,9 @@ internal object SourceDecoding {
 
     private fun decode(bytes: ByteArray, maximumLength: Int): DecodedSource {
         val encoding = encodingOf(bytes)
-        val decoded = TextDecoders.decode(bytes, encoding, maximumLength)
-        val diagnostics = listOfNotNull(decoded.firstInvalidByte?.let { offset -> invalid(encoding, offset) })
-        return DecodedSource(decoded.text, encoding, diagnostics)
+        val [text, firstInvalidByte] = TextDecoders.decode(bytes, encoding, maximumLength)
+        val diagnostics = listOfNotNull(firstInvalidByte?.let { offset -> invalid(encoding, offset) })
+        return DecodedSource(text, encoding, diagnostics)
     }
 
     private fun invalid(encoding: YamlEncoding, offset: Int): YamlDiagnostic = YamlDiagnostic(

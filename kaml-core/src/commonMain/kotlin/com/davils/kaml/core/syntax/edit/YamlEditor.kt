@@ -174,7 +174,7 @@ public class YamlEditor(private val tree: YamlSyntaxTree, private val document: 
         path: YamlPath,
         operation: (YamlValueSyntax, Segment) -> EditStep,
     ): EditStep {
-        val target = EditPaths.locate(root, path) ?: return EditStep.Refused(YamlEditRefusal.MissingPath)
-        return operation(target.parent, target.segment)
+        val [parent, segment] = EditPaths.locate(root, path) ?: return EditStep.Refused(YamlEditRefusal.MissingPath)
+        return operation(parent, segment)
     }
 }

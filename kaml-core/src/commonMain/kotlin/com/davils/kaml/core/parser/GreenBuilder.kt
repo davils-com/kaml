@@ -50,10 +50,10 @@ internal class GreenBuilder(private val text: String) {
     }
 
     fun finishNode() {
-        val open = parents.removeAt(parents.lastIndex)
-        if (open.kind.isValueNode || open.kind == YamlSyntaxKind.FLOW_PAIR) nodes++
-        val node = GreenNode(open.kind, children.subList(open.first, children.size).toList())
-        repeat(children.size - open.first) { children.removeAt(children.lastIndex) }
+        val [kind, first] = parents.removeAt(parents.lastIndex)
+        if (kind.isValueNode || kind == YamlSyntaxKind.FLOW_PAIR) nodes++
+        val node = GreenNode(kind, children.subList(first, children.size).toList())
+        repeat(children.size - first) { children.removeAt(children.lastIndex) }
         children.add(node)
     }
 

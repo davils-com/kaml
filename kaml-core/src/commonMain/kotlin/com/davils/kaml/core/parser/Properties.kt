@@ -155,12 +155,12 @@ internal class Properties(private val state: ParseState, private val trivia: Tri
     }
 
     private fun reportInvalidEncoding(start: Int, end: Int) {
-        val decoded = TagEscapes.decode(state.text.substring(startIndex = start, endIndex = end))
+        val [text, firstInvalidByte] = TagEscapes.decode(state.text.substring(startIndex = start, endIndex = end))
         val range = state.span(start = start, end = end)
-        if (decoded.firstInvalidByte != null) {
+        if (firstInvalidByte != null) {
             state.report(YamlDiagnosticCode.InvalidTag, range, "The percent escapes of a tag are no valid UTF-8")
         }
-        val isHidden = decoded.firstInvalidByte == null && !VisibleCodePoints.isVisibleText(decoded.text)
+        val isHidden = firstInvalidByte == null && !VisibleCodePoints.isVisibleText(text)
         if (isHidden) state.report(YamlDiagnosticCode.InvalidTag, range, HIDDEN_CHARACTERS)
     }
 

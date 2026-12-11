@@ -84,22 +84,22 @@ internal class EditWriter(tree: YamlSyntaxTree, document: YamlDocumentSyntax?) {
     private fun blockInsertionBefore(host: YamlSyntaxNode, value: YamlNode): EditStep {
         val lineStart = layout.lineStartOf(host) ?: return unsupported()
         val column = layout.columnOf(host)
-        val rendering = text.item(value, column)
-        val inserted = " ".repeat(column) + "-" + rendering.head + rendering.tail + lineBreak
+        val [head, tail] = text.item(value, column)
+        val inserted = " ".repeat(column) + "-" + head + tail + lineBreak
         return EditStep.Edits(TextEdit(TextRange.at(lineStart), inserted))
     }
 
     private fun blockReplacement(node: YamlSyntaxNode, value: YamlNode, slot: Slot): EditStep {
-        val gap = layout.gapBefore(node)
-        val end = maxOf(a = gap.start, b = layout.contentEnd(node))
-        val rendering = renderingOf(value, slot, gap.hasComment)
+        val [start, hasComment] = layout.gapBefore(node)
+        val end = maxOf(a = start, b = layout.contentEnd(node))
+        val [head, tail] = renderingOf(value, slot, hasComment)
         val trailing = layout.restOfLine(end)
-        val isMoved = trailing.isNotBlank() && rendering.tail.isNotEmpty()
+        val isMoved = trailing.isNotBlank() && tail.isNotEmpty()
         val isComment = trailing.trimStart().startsWith("#")
         if (isMoved && !isComment) return unsupported()
         val moved = trailing.takeIf { isMoved }.orEmpty()
-        val range = TextRange(start = gap.start, end = end + moved.length)
-        return EditStep.Edits(TextEdit(range, rendering.head + moved + rendering.tail))
+        val range = TextRange(start = start, end = end + moved.length)
+        return EditStep.Edits(TextEdit(range, head + moved + tail))
     }
 
     private fun renderingOf(value: YamlNode, slot: Slot, hasComment: Boolean): ValueText.Rendering {
@@ -111,15 +111,15 @@ internal class EditWriter(tree: YamlSyntaxTree, document: YamlDocumentSyntax?) {
     }
 
     private fun blockInsertion(last: YamlEntrySyntax, key: String, value: YamlNode): TextEdit {
-        val rendering = text.afterIndicator(value, last.column)
-        val line = " ".repeat(last.column) + key + ":" + rendering.head + rendering.tail
+        val [head, tail] = text.afterIndicator(value, last.column)
+        val line = " ".repeat(last.column) + key + ":" + head + tail
         return layout.lineAfter(last.node, line, lineBreak)
     }
 
     private fun blockAppend(entry: YamlSyntaxNode, value: YamlNode): TextEdit {
         val column = layout.columnOf(entry)
-        val rendering = text.item(value, column)
-        val line = " ".repeat(column) + "-" + rendering.head + rendering.tail
+        val [head, tail] = text.item(value, column)
+        val line = " ".repeat(column) + "-" + head + tail
         return layout.lineAfter(entry, line, lineBreak)
     }
 

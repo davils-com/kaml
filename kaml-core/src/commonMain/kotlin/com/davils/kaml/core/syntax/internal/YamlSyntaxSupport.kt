@@ -31,8 +31,8 @@ internal object YamlSyntaxSupport {
     )
 
     fun parse(text: String, yaml: Yaml): YamlSyntaxParse {
-        val reading = yaml.pipeline.readText(text)
-        return YamlSyntaxParse(reading.root, reading.diagnostics)
+        val [root, _, diagnostics] = yaml.pipeline.readText(text)
+        return YamlSyntaxParse(root, diagnostics)
     }
 
     fun compose(yaml: Yaml, text: String, root: GreenNode, diagnostics: List<YamlDiagnostic>): YamlParseResult =

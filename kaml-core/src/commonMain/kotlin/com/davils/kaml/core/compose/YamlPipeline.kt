@@ -40,14 +40,14 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
     )
 
     fun events(source: YamlSource): YamlEventResult {
-        val reading = read(source)
-        return YamlEventResult(reading.events, reading.diagnostics)
+        val [_, events, diagnostics] = read(source)
+        return YamlEventResult(events, diagnostics)
     }
 
     fun parse(source: YamlSource): YamlParseResult {
-        val reading = read(source)
-        if (!reading.isComplete) return YamlParseResult.Failed(reading.diagnostics, YamlStream(emptyList()))
-        return compose(reading.events, reading.diagnostics)
+        (val events, val diagnostics, val isComplete) = read(source)
+        if (!isComplete) return YamlParseResult.Failed(diagnostics, YamlStream(emptyList()))
+        return compose(events, diagnostics)
     }
 
     fun compose(events: List<YamlEvent>, earlier: List<YamlDiagnostic>): YamlParseResult {
@@ -62,32 +62,32 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
     fun read(source: YamlSource): Reading {
         val leastCharacters = source.byteLength / MOST_BYTES_PER_CHARACTER
         if (leastCharacters > limits.maximumInputLength) return tooLong()
-        val decoded = SourceDecoding.decode(source, limits.maximumInputLength)
-        return readText(decoded.text, decoded.diagnostics)
+        val [text, _, diagnostics] = SourceDecoding.decode(source, limits.maximumInputLength)
+        return readText(text, diagnostics)
     }
 
     fun readText(text: String, earlier: List<YamlDiagnostic> = emptyList()): Reading {
         if (text.length > limits.maximumInputLength) return tooLong()
-        val syntax = SyntaxParser.parse(
+        val [root, parserDiagnostics] = SyntaxParser.parse(
             text = text,
             maximumDepth = limits.maximumDepth,
             maximumDiagnostics = limits.maximumDiagnostics,
             maximumNodes = limits.maximumNodes,
         )
-        val walk = walk(text, syntax.root)
-        val parserCodes = syntax.diagnostics.mapTo(HashSet(), YamlDiagnostic::code)
-        val walkDiagnostics = walk.diagnostics.filterNot { it.code in limitCodes && it.code in parserCodes }
+        (val events, val walked = diagnostics, val isComplete) = walk(text, root)
+        val parserCodes = parserDiagnostics.mapTo(HashSet(), YamlDiagnostic::code)
+        val walkDiagnostics = walked.filterNot { it.code in limitCodes && it.code in parserCodes }
         val combined = buildList {
             addAll(earlier)
-            addAll(syntax.diagnostics)
+            addAll(parserDiagnostics)
             addAll(walkDiagnostics)
         }
         val diagnostics = capped(combined)
         return Reading(
-            root = syntax.root,
-            events = walk.events,
+            root = root,
+            events = events,
             diagnostics = diagnostics,
-            isComplete = walk.isComplete,
+            isComplete = isComplete,
         )
     }
 
@@ -95,12 +95,12 @@ internal class YamlPipeline(configuration: YamlConfiguration) {
         if (text.length > limits.maximumInputLength) {
             return YamlParseResult.Failed(tooLong().diagnostics, YamlStream(emptyList()))
         }
-        val walk = walk(text, root)
-        val kept = earlier.filterNot { it.code in walkerCodes || it == walk.exhaustion }
+        val [events, walked, exhaustion, isComplete] = walk(text, root)
+        val kept = earlier.filterNot { it.code in walkerCodes || it == exhaustion }
         val keptCodes = kept.mapTo(HashSet(), YamlDiagnostic::code)
-        val added = walk.diagnostics.filterNot { it.code in limitCodes && it.code in keptCodes }
+        val added = walked.filterNot { it.code in limitCodes && it.code in keptCodes }
         val diagnostics = kept + added
-        val composed = walk.events.takeIf { walk.isComplete }?.let { events -> compose(events, diagnostics) }
+        val composed = events.takeIf { isComplete }?.let { complete -> compose(complete, diagnostics) }
         return composed ?: YamlParseResult.Failed(capped(diagnostics), YamlStream(emptyList()))
     }
 
