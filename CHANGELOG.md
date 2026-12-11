@@ -5,14 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 1.1.3 - 2026-12-07
+## 1.2.0 - 2026-12-11
+
+### Added
+
+- **kaml runs on Kotlin/Native.** Every module is published for `linuxX64`, `macosArm64` and `mingwX64` beside `jvm`
+  and `wasmJs`, with the same API and behaviour as on the other targets. A redaction tells nodes apart by their
+  identity through buckets of the identity hash code of Kotlin/Native, compared by reference, as the `IdentityHashMap`
+  of the JVM does. The general categories of Unicode that a `\p{…}` class of JSONPath and JSON Schema patterns reads
+  come from runs of code points generated from JDK 25, which a test on the JVM compares with `Character.getType` for
+  every code point. The Kotest specs of `commonUnitTest` run on the native target of the host, the
+  JSON-Schema-Test-Suite included, and the tests of texts longer than a line map indexes now run on every target
+  instead of the JVM only.
+- **The Kotlin/Native toolchain is verified.** Kreate resolves LLVM, the sysroots, libffi and lldb for all three hosts
+  through the repository of its settings plugin, checks them against `gradle/verification-metadata.xml` and installs
+  them before the compiler runs, which never downloads anything itself. The locks and the verification metadata are
+  the same on Linux, macOS and Windows.
 
 ### Changed
 
-- **kaml builds with Kotlin 2.5.0 on Kore 3.2.0, Kreate 5.7.2 and Gradle 9.9.3**, at language and API version 2.5,
-  and its pipeline runs on kotlin-workflow 1.2.2. The Wasm tests run on Node.js 24.22.1, the version of the Kotlin
-  Gradle plugin 2.5.0. Nothing kaml reads, writes or refuses changes, and the API of `kaml-core`, `kaml-document`,
-  `kaml-serialization` and `kaml-schema` is the one of 1.1.2.
+- **kaml builds with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4) on Kore 3.4.1, Kreate 5.10.0 and Gradle 9.9.4**, and
+  its pipeline runs on kotlin-workflow 2.0.3, which checks `develop` on macOS as well, the only host whose tests reach
+  `macosArm64`. The API stays at 2.4 because only the fallback of an exhaustive `when` at API 2.4 is filtered by the
+  coverage engine. The Wasm tests run on Node.js 24.22.1, the version of the Kotlin Gradle plugin 2.5.0, with 4 GiB of
+  heap. A floor lifts the OpenTelemetry API that the Swift export tool of `macosArm64` brings along to 1.67.0. Nothing
+  kaml reads, writes or refuses changes, and the API of `kaml-core`, `kaml-document`, `kaml-serialization` and
+  `kaml-schema` on the JVM and on Wasm is the one of 1.1.2.
 - **kaml takes part in local development with Kreate.** While local mode is on, a build of Kore installed by
   `kreateLocalPublish` takes the place of the released one; the pipeline never uses one.
 
