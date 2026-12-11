@@ -139,7 +139,7 @@ class LinearRegexpTest : FunSpec({
         }
 
         test("searches as ECMA-262 does") {
-            val wrong = searches.filter { (val pattern, val subject, val isFound) ->
+            val wrong = searches.filter { [pattern, subject, isFound] ->
                 regexpOf(pattern).containsMatchIn(subject, plenty()) != isFound
             }
             wrong.shouldBeEmpty()
