@@ -28,25 +28,30 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private val beyondLineMap: String = "#" + "a".repeat(Limits.MAX_LINE_MAP_LENGTH)
+private fun beyondLineMap(): String {
+    val characters = CharArray(Limits.MAX_LINE_MAP_LENGTH + 1) { 'a' }
+    characters[0] = '#'
+    return characters.concatToString()
+}
 
 class LineMapLimitTest : FunSpec({
     context("a source longer than a line map indexes") {
         val relaxed = yaml { limits = YamlLimits.Relaxed }
+        val tooLong = beyondLineMap()
 
         test("is refused by parse under the relaxed limits") {
-            val result = relaxed.parse(beyondLineMap)
+            val result = relaxed.parse(tooLong)
             result.shouldBeInstanceOf<YamlParseResult.Failed>()
             result.diagnostics.map { it.code } shouldContainExactly listOf(YamlDiagnosticCode.InputTooLong)
         }
 
         test("is refused by events under the relaxed limits") {
-            val codes = relaxed.events(YamlSource.of(beyondLineMap)).diagnostics.map { it.code }
+            val codes = relaxed.events(YamlSource.of(tooLong)).diagnostics.map { it.code }
             codes shouldContainExactly listOf(YamlDiagnosticCode.InputTooLong)
         }
 
         test("gives a syntax tree without documents and lines") {
-            val tree = YamlSyntaxTree.parse(beyondLineMap, relaxed)
+            val tree = YamlSyntaxTree.parse(tooLong, relaxed)
             tree.documents.shouldBeEmpty()
             tree.lines.lineCount shouldBe 1
         }
