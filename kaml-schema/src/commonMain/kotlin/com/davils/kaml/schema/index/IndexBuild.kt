@@ -19,10 +19,10 @@ package com.davils.kaml.schema.index
 import com.davils.kaml.schema.JsonSchemaProblem
 
 internal data class IndexBuild(
-    val index: SchemaIndex,
-    val problems: List<JsonSchemaProblem>,
-    val isRefused: Boolean,
     val missing: List<String>,
     val missingMetaSchemas: List<String>,
     val unresolved: List<String>,
+    val index: SchemaIndex,
+    val problems: List<JsonSchemaProblem>,
+    val isRefused: Boolean,
 )

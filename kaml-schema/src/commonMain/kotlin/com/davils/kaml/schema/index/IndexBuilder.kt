@@ -62,12 +62,12 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         measure(documents)
         if (!isRefused) indexed(documents)
         return IndexBuild(
-            index = index,
-            problems = problems.toList(),
-            isRefused = isRefused,
             missing = missing.toList(),
             missingMetaSchemas = missingMetaSchemas.toList(),
             unresolved = unresolved.toList(),
+            index = index,
+            problems = problems.toList(),
+            isRefused = isRefused,
         )
     }
 

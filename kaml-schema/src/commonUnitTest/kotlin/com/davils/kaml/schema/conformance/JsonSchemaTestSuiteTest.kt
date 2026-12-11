@@ -47,16 +47,20 @@ private val drafts: List<SuiteDraft> = listOf(
     ),
 )
 
+private fun holdsEveryCase(draft: SuiteDraft) {
+    Suite.casesOf(draft.files).size shouldBe draft.cases
+}
+
 class JsonSchemaTestSuiteTest : FunSpec({
-    drafts.forEach { [name, dialect, files, cases] ->
-        context(name) {
+    drafts.forEach { draft ->
+        context(draft.name) {
             test("holds every case of the pinned copy") {
-                Suite.casesOf(files).size shouldBe cases
+                holdsEveryCase(draft)
             }
 
-            files.forEach { file ->
+            draft.files.forEach { file ->
                 test(file.first) {
-                    failuresOf(Suite.casesOf(listOf(file)), dialect).shouldBeEmpty()
+                    failuresOf(Suite.casesOf(listOf(file)), draft.dialect).shouldBeEmpty()
                 }
             }
         }

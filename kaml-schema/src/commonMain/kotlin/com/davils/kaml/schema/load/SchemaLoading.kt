@@ -66,7 +66,7 @@ internal class SchemaLoading(
         var attempt = attempt(schema, uri)
         var isProgressing = true
         while (attempt is LoadAttempt.Pending && isProgressing) {
-            (val missing, val missingMetaSchemas) = attempt.build
+            val [missing, missingMetaSchemas] = attempt.build
             val upgrades = missing.filter(::isMetaSchema)
             upgrades.forEach(::upgrade)
             val wanted = (missing + missingMetaSchemas).filter { base -> base !in tried }
@@ -154,7 +154,7 @@ internal class SchemaLoading(
     }
 
     private fun unresolved(attempt: LoadAttempt.Pending): JsonSchemaReading {
-        (val unresolved, val missingMetaSchemas) = attempt.build
+        val [_, missingMetaSchemas, unresolved] = attempt.build
         return JsonSchemaReading.Unresolved(unresolved + missingMetaSchemas)
     }
 

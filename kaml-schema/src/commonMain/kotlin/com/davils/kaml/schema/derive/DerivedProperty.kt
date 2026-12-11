@@ -20,9 +20,9 @@ import com.davils.kaml.core.node.YamlNode
 
 internal data class DerivedProperty(
     val name: String,
-    val schema: YamlNode,
     val aliases: List<String>,
     val isRequired: Boolean,
+    val schema: YamlNode,
 ) {
     val entries: List<Pair<String, YamlNode>> get() = (listOf(name) + aliases).map { key -> key to schema }
 }
