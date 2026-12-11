@@ -74,7 +74,7 @@ public class YamlMergeOptions internal constructor(builder: YamlMergeOptionsBuil
     }
 
     private fun parsedStrategies(): Map<JsonPointer, YamlSequenceMerge> {
-        val parsed = sequencesAt.mapNotNull { (pointer, merge) ->
+        val parsed = sequencesAt.mapNotNull { [pointer, merge] ->
             JsonPointer.parseOrNull(pointer)?.let { parsedPointer -> parsedPointer to merge }
         }
         return parsed.toMap()
@@ -92,7 +92,7 @@ public class YamlMergeOptions internal constructor(builder: YamlMergeOptionsBuil
             separator = ", ",
             prefix = "{",
             postfix = "}",
-        ) { (pointer, merge) ->
+        ) { [pointer, merge] ->
             "${SafeText.quoted(pointer)}=$merge"
         }
         return "YamlMergeOptions(deletion=$deletion, sequences=$sequences, sequencesAt=$shown)"

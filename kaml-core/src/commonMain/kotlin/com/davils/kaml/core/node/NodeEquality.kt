@@ -54,7 +54,7 @@ internal class NodeEquality {
     ): Boolean {
         val isSameSize = first.items.size == second.items.size
         val pairs = first.items.zip(second.items)
-        return isSameSize && pairs.all { (left, right) -> isSamePair(first = left, second = right) }
+        return isSameSize && pairs.all { [left, right] -> isSamePair(first = left, second = right) }
     }
 
     private suspend fun DeepRecursiveScope<NodePair, Boolean>.hasSameEntries(

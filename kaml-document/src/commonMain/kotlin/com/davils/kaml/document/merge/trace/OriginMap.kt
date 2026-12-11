@@ -28,7 +28,7 @@ internal class OriginMap(origins: List<Pair<JsonPointer, String>>) : AbstractMap
     private val names = ArrayList<String>()
 
     init {
-        origins.forEach { (pointer, origin) ->
+        origins.forEach { [pointer, origin] ->
             val ordinal = index.ordinalFor(PointerKey(pointer.tokens))
             if (ordinal == pointers.size) {
                 pointers.add(pointer)

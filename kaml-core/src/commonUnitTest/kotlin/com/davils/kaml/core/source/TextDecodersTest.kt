@@ -79,7 +79,7 @@ class TextDecodersTest : FunSpec({
             firstInvalidByte.shouldBeNull()
         }
 
-        invalidUtf8.forEach { (name, bad) ->
+        invalidUtf8.forEach { [name, bad] ->
             test(refusal(name)) {
                 val bytes = bytesOf(LETTER_A, LETTER_B) + bad + bytesOf(LETTER_C)
                 (val text, val firstInvalidByte) = TextDecoders.decode(bytes, YamlEncoding.Utf8)
@@ -109,7 +109,7 @@ class TextDecodersTest : FunSpec({
                 firstInvalidByte.shouldBeNull()
             }
 
-            invalidUtf16.forEach { (name, units) ->
+            invalidUtf16.forEach { [name, units] ->
                 test(refusal(name)) {
                     val bytes = utf16Units(listOf(LETTER_A) + units, isBigEndian)
                     (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf16)
@@ -136,7 +136,7 @@ class TextDecodersTest : FunSpec({
                 firstInvalidByte.shouldBeNull()
             }
 
-            invalidUtf32.forEach { (name, units) ->
+            invalidUtf32.forEach { [name, units] ->
                 test(refusal(name)) {
                     val bytes = utf32Units(listOf(LETTER_A) + units, isBigEndian)
                     (val text, val firstInvalidByte) = TextDecoders.decode(bytes, utf32)

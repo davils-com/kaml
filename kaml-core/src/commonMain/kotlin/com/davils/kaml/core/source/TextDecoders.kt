@@ -81,7 +81,7 @@ internal object TextDecoders {
 
     private fun utf8Sequence(bytes: ByteArray, index: Int): Sequence {
         val lead = bytes[index].toInt() and BYTE_MASK
-        val shape = shapes.firstOrNull { (leads, _) -> lead in leads }?.second
+        val shape = shapes.firstOrNull { [leads, _] -> lead in leads }?.second
             ?: return Sequence(codePoint = lead.takeIf { it < ASCII_END } ?: Sequence.INVALID, length = 1)
         return continued(bytes = bytes, index = index, lead = lead, shape = shape)
     }

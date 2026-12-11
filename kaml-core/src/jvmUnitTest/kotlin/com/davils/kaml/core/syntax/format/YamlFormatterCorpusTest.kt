@@ -26,7 +26,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 class YamlFormatterCorpusTest : FunSpec({
     context("formatting the yaml-test-suite") {
         test("keeps the meaning of every valid document of the corpus and is idempotent") {
-            Corpus.documents.filter { (id, _) -> id !in Corpus.errorIds }.forEach { (id, text) ->
+            Corpus.documents.filter { [id, _] -> id !in Corpus.errorIds }.forEach { [id, text] ->
                 withClue(id) {
                     val first = YamlFormatter().format(YamlSyntaxTree.parse(text))
                     val formatted = first.shouldBeInstanceOf<YamlFormatResult.Formatted>()

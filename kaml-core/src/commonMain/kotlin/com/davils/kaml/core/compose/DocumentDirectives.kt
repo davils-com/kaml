@@ -34,7 +34,7 @@ internal class DocumentDirectives(private val reports: Reports) {
         private set
 
     val tagDirectives: List<YamlTagDirective>
-        get() = handles.entries.map { (handle, prefix) -> YamlTagDirective(handle = handle, prefix = prefix) }
+        get() = handles.entries.map { [handle, prefix] -> YamlTagDirective(handle = handle, prefix = prefix) }
 
     fun prefixOf(handle: String): String? = handles[handle] ?: defaults[handle]
 

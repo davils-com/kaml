@@ -117,7 +117,7 @@ public class YamlSchema internal constructor(
     internal fun refusesPlain(text: String): Boolean = isJson && plainTagOf(text) == null
 
     internal fun plainTagOf(text: String, failed: (YamlTag) -> Unit = {}): YamlTag? {
-        val matched = implicitScalars.firstOrNull { (tag, matches) ->
+        val matched = implicitScalars.firstOrNull { [tag, matches] ->
             isAccepted(tag = tag, predicate = matches, text = text, failed = failed)
         }
         val custom = matched?.first

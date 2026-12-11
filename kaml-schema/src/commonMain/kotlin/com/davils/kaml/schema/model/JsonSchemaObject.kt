@@ -464,7 +464,7 @@ public class JsonSchemaObject internal constructor(private val parts: ObjectPart
      */
     override fun ValidationScope.validate() {
         val problems = ObjectRules.problemsOf(parts.node, JsonSchemaLimits.Untrusted)
-        problems.forEach { (code, message) -> fail(message, code) }
+        problems.forEach { [code, message] -> fail(message, code) }
     }
 
     /**

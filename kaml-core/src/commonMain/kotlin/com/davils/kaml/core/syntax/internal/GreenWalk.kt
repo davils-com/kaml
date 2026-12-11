@@ -34,7 +34,7 @@ internal object GreenWalk {
         pending.add(first to second)
         var isSame = true
         while (isSame && pending.isNotEmpty()) {
-            val (left, right) = pending.removeAt(pending.lastIndex)
+            val [left, right] = pending.removeAt(pending.lastIndex)
             val isShared = left === right
             isSame = isShared || isShallowSame(left, right)
             val isDescending = isSame && !isShared

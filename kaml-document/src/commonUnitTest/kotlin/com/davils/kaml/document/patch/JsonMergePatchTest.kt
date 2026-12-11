@@ -59,7 +59,7 @@ class JsonMergePatchTest : FunSpec({
                 Triple(first = """{"e":null}""", second = """{"a":1}""", third = """{"e":null,"a":1}"""),
                 Triple(first = """[1,2]""", second = """{"a":"b","c":null}""", third = A_B),
                 Triple(first = """{}""", second = """{"a":{"bb":{"ccc":null}}}""", third = """{"a":{"bb":{}}}"""),
-            ).forEach { (target, patch, result) -> merged(target = target, patch = patch) shouldBe nodeOf(result) }
+            ).forEach { [target, patch, result] -> merged(target = target, patch = patch) shouldBe nodeOf(result) }
         }
     }
 

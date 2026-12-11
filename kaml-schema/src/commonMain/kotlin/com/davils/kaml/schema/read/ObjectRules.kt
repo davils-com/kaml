@@ -49,7 +49,7 @@ internal object ObjectRules {
         val pending = ArrayDeque<Pair<YamlNode, JsonPointer>>()
         pending.addLast(node to JsonPointer.ROOT)
         while (pending.isNotEmpty()) {
-            val (current, location) = pending.removeLast()
+            val [current, location] = pending.removeLast()
             val mapping = current as? YamlNode.Mapping
             mapping?.let { found -> problems.addAll(ownProblems(found, location, limits)) }
             childrenOf(current, location).forEach(pending::addLast)
@@ -63,10 +63,10 @@ internal object ObjectRules {
         limits: JsonSchemaLimits,
     ): List<Pair<ViolationCode, String>> {
         val place = SafeText.quoted(location.text)
-        val inverted = ranges.filter { (lower, upper) ->
+        val inverted = ranges.filter { [lower, upper] ->
             isInverted(mapping = mapping, lower = lower, upper = upper, limits = limits)
         }
-        val ranged = inverted.map { (lower, upper) ->
+        val ranged = inverted.map { [lower, upper] ->
             JsonSchemaViolationCodes.INVALID_RANGE to "$lower must not exceed $upper at $place"
         }
         val pattern = Instances.textOf(mapping[Keywords.PATTERN])

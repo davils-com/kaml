@@ -183,7 +183,7 @@ internal class EventTree(private val configuration: YamlConfiguration) {
                 return EmitNode.Sequence(items = children.toList(), style = style, anchor = anchor, tag = tag)
             }
             require(children.size % 2 == 0) { UNPAIRED_KEY }
-            val pairs = children.chunked(2) { (key, value) -> key to value }
+            val pairs = children.chunked(2) { [key, value] -> key to value }
             return EmitNode.Mapping(entries = pairs, style = style, anchor = anchor, tag = tag)
         }
     }

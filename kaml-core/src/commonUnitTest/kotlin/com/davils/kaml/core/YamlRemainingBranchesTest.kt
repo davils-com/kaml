@@ -62,13 +62,13 @@ class YamlRemainingBranchesTest : FunSpec({
     val yaml = Yaml.Default
 
     context("number forms") {
-        coreForms.forEach { (text, tag) ->
+        coreForms.forEach { [text, tag] ->
             test("the core schema resolves \"$text\" to ${tag.uri}") {
                 YamlSchema.Core.resolvePlain(text) shouldBe tag
             }
         }
 
-        jsonForms.forEach { (text, tag) ->
+        jsonForms.forEach { [text, tag] ->
             test("the JSON schema resolves \"$text\" to ${tag?.uri ?: "nothing"}") {
                 YamlSchema.Json.resolvePlain(text) shouldBe (tag ?: YamlTag.STRING)
                 YamlSchema.Json.plainTagOf(text) shouldBe tag

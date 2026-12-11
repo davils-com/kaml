@@ -49,8 +49,8 @@ public class JsonSchemaAssociations internal constructor(builder: JsonSchemaAsso
     public val globs: List<Pair<String, String>> = builder.globs.immutableList()
 
     private val matchers: List<Pair<Globs, String>> = globs
-        .filter { (glob, _) -> glob.length <= MAX_GLOB_LENGTH }
-        .map { (glob, schema) -> Globs.of(glob) to schema }
+        .filter { [glob, _] -> glob.length <= MAX_GLOB_LENGTH }
+        .map { [glob, schema] -> Globs.of(glob) to schema }
 
     /**
      * Returns the URI of the schema of the document at [path] with [text]: that of its modeline, or that of the first
@@ -68,7 +68,7 @@ public class JsonSchemaAssociations internal constructor(builder: JsonSchemaAsso
             maximumLength = MAX_MODELINE_TEXT,
         )
         val admitted = path.takeIf { it.length <= MAX_PATH_LENGTH }
-        val matched = admitted?.let { candidate -> matchers.firstOrNull { (glob, _) -> glob.matches(candidate) } }
+        val matched = admitted?.let { candidate -> matchers.firstOrNull { [glob, _] -> glob.matches(candidate) } }
         return modeline ?: matched?.second
     }
 
@@ -78,7 +78,7 @@ public class JsonSchemaAssociations internal constructor(builder: JsonSchemaAsso
      * @since 1.1.0
      */
     override fun ValidationScope.validate() {
-        each(::globs, globs) { (glob, schema) ->
+        each(::globs, globs) { [glob, schema] ->
             if (glob.isEmpty() || glob.length > MAX_GLOB_LENGTH) {
                 fail(
                     INVALID_GLOB,

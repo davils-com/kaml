@@ -49,7 +49,7 @@ private fun builtNodes(element: GreenElement): Int {
 }
 
 class NodeBudgetTest : FunSpec({
-    flatDocuments.forEach { (name, text) ->
+    flatDocuments.forEach { [name, text] ->
         context(name) {
             test("stops the parser at the node budget") {
                 (val diagnostics, val root) = SyntaxParser.parse(text, maximumNodes = BUDGET)

@@ -64,5 +64,5 @@ internal object OutputUnits {
     }
 
     private fun mapping(fields: List<Pair<String, YamlNode>>): YamlNode =
-        yamlMapping(fields.map { (key, value) -> YamlEntry(yamlScalar(key), value) })
+        yamlMapping(fields.map { [key, value] -> YamlEntry(yamlScalar(key), value) })
 }

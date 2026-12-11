@@ -59,7 +59,7 @@ private val windowsMapping: String = listOf(FIRST_ENTRY, "k1: old", END).joinToS
 private val nestedEntry: String = lines("s:", "  k1: 1", LAST_ENTRY, END)
 
 private fun entries(vararg entries: Pair<String, YamlNode>): YamlNode = yamlMapping {
-    entries.forEach { (key, value) -> yamlScalar(key) to value }
+    entries.forEach { [key, value] -> yamlScalar(key) to value }
 }
 
 private fun items(vararg items: YamlNode): YamlNode = yamlSequence { items.forEach(::add) }

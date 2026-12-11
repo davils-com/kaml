@@ -52,8 +52,8 @@ private fun documentScalars(tree: YamlSyntaxTree): List<String> =
 
 class YamlSyntaxTreeCorpusTest : FunSpec({
     context("the yaml-test-suite") {
-        val valid = Corpus.documents.filter { (id, _) -> id !in Corpus.errorIds }
-        valid.forEach { (id, text) ->
+        val valid = Corpus.documents.filter { [id, _] -> id !in Corpus.errorIds }
+        valid.forEach { [id, text] ->
             test("$id reads the same scalars as the event stream") {
                 val tree = YamlSyntaxTree.parse(text)
                 val reading = Yaml.Default.events(YamlSource.of(text))

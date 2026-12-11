@@ -70,7 +70,7 @@ class YamlSourceTest : FunSpec({
             SourceDecoding.encodingOf(byteArrayOf(LETTER)) shouldBe YamlEncoding.Utf8
         }
 
-        detections.forEach { (bytes, encoding) ->
+        detections.forEach { [bytes, encoding] ->
             test("detects $encoding from ${bytes.contentToString()}") {
                 SourceDecoding.encodingOf(bytes) shouldBe encoding
             }

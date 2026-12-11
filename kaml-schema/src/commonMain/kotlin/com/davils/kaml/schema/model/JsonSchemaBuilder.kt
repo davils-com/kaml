@@ -299,7 +299,7 @@ public class JsonSchemaBuilder internal constructor() : ValidatingBuilder<JsonSc
             addAll(keywords)
             addAll(extensions.entries)
         }
-        val unique = all.distinctBy { (name, _) -> name }
+        val unique = all.distinctBy { [name, _] -> name }
         return mapping(unique)
     }
 
@@ -321,11 +321,11 @@ public class JsonSchemaBuilder internal constructor() : ValidatingBuilder<JsonSc
     }
 
     private fun mapping(members: List<Pair<String, YamlNode>>): YamlNode =
-        yamlMapping(members.map { (key, value) -> YamlEntry(yamlScalar(key), value) })
+        yamlMapping(members.map { [key, value] -> YamlEntry(yamlScalar(key), value) })
 
     private class Rejections(private val problems: List<Pair<ViolationCode, String>>) : Validatable {
         override fun ValidationScope.validate() {
-            problems.forEach { (code, message) -> fail(message, code) }
+            problems.forEach { [code, message] -> fail(message, code) }
         }
     }
 

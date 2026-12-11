@@ -27,13 +27,13 @@ private const val ONE_AND_A_HALF: String = "1.5"
 class NumberFormsTest : FunSpec({
     context("JSON numbers") {
         mapOf("-0.5e+10" to true, "1." to true, "0" to true, "01" to false, "-" to false, "1e" to false, "1E+" to false)
-            .forEach { (text, expected) ->
+            .forEach { [text, expected] ->
                 test("read \"$text\" as ${"a number".takeIf { expected } ?: "no number"}") {
                     NumberForms.isJsonNumber(text) shouldBe expected
                 }
             }
 
-        mapOf("-0" to true, "12" to true, "-01" to false, "" to false, "1.0" to false).forEach { (text, expected) ->
+        mapOf("-0" to true, "12" to true, "-01" to false, "" to false, "1.0" to false).forEach { [text, expected] ->
             test("read \"$text\" as ${"an integer".takeIf { expected } ?: "no integer"}") {
                 NumberForms.isJsonInteger(text) shouldBe expected
             }

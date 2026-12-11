@@ -92,11 +92,11 @@ internal class SchemaLoading(
     }
 
     private fun isMetaSchema(base: String): Boolean =
-        fetched.any { (source, indexed) -> source == base && indexed.role == DocumentRole.MetaSchema }
+        fetched.any { [source, indexed] -> source == base && indexed.role == DocumentRole.MetaSchema }
 
     private fun upgrade(base: String) {
-        val position = fetched.indexOfFirst { (source, _) -> source == base }
-        val (source, indexed) = fetched[position]
+        val position = fetched.indexOfFirst { [source, _] -> source == base }
+        val [source, indexed] = fetched[position]
         fetched[position] = source to IndexedSource(indexed.root, DocumentRole.Schema)
     }
 
@@ -145,10 +145,10 @@ internal class SchemaLoading(
     private fun documentsOf(schema: YamlNode, uri: String): List<IndexedDocument> {
         val sources = buildList {
             add(uri to IndexedSource(schema, DocumentRole.Schema))
-            addAll(resources.map { (resource, node) -> resource to IndexedSource(node, DocumentRole.Schema) })
+            addAll(resources.map { [resource, node] -> resource to IndexedSource(node, DocumentRole.Schema) })
             addAll(fetched)
         }
-        return sources.mapIndexed { ordinal, (source, indexed) ->
+        return sources.mapIndexed { ordinal, [source, indexed] ->
             IndexedDocument(SchemaDocument(indexed.root, source, ordinal), indexed.role)
         }
     }

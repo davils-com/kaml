@@ -40,7 +40,7 @@ private val nestings: Map<String, (Int) -> String> = mapOf(
 class NestingDepthTest : FunSpec({
     val relaxed = yaml { limits = YamlLimits.Relaxed }
 
-    nestings.forEach { (name, document) ->
+    nestings.forEach { [name, document] ->
         context(name) {
             test("parse when they nest to the limit") {
                 relaxed.parse(document(NESTING)).shouldBeInstanceOf<YamlParseResult.Parsed>()

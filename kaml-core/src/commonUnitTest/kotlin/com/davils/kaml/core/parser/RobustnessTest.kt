@@ -64,7 +64,7 @@ class RobustnessTest : FunSpec({
     }
 
     context("unusual layouts") {
-        unusual.forEach { (source, code) ->
+        unusual.forEach { [source, code] ->
             test("are read to the end of ${source.replace(oldValue = "\n", newValue = "\\n")}") {
                 SyntaxParser.parse(source).root.text shouldBe source
                 if (code != null) Yaml.Default.problems(source) shouldContain code

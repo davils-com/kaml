@@ -54,13 +54,13 @@ private val visibleCodePoints: Map<String, Int> = mapOf(
 
 class VisibleCodePointsTest : FunSpec({
     context("a code point") {
-        hiddenCodePoints.forEach { (name, codePoint) ->
+        hiddenCodePoints.forEach { [name, codePoint] ->
             test("is hidden when it is $name") {
                 VisibleCodePoints.isVisible(codePoint) shouldBe false
             }
         }
 
-        visibleCodePoints.forEach { (name, codePoint) ->
+        visibleCodePoints.forEach { [name, codePoint] ->
             test("is visible when it is $name") {
                 VisibleCodePoints.isVisible(codePoint) shouldBe true
             }

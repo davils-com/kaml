@@ -116,7 +116,7 @@ class JsonSchemaAssociationsTest : FunSpec({
         }
 
         test("keeps its globs in order and never shows them") {
-            associations.globs.map { (_, schema) -> schema } shouldBe listOf(CONFIG, DEPLOY, OTHER)
+            associations.globs.map { [_, schema] -> schema } shouldBe listOf(CONFIG, DEPLOY, OTHER)
             associations.toString() shouldBe "JsonSchemaAssociations(globs=3)"
         }
 

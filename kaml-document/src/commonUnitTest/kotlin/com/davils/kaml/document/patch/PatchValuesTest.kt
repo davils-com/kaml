@@ -31,7 +31,7 @@ private val two = yamlScalar(2)
 
 private fun distinct(vararg values: Any): Boolean {
     val pairs = values.indices.flatMap { left -> values.indices.filter { it != left }.map { right -> left to right } }
-    return pairs.none { (left, right) -> values[left] == values[right] }
+    return pairs.none { [left, right] -> values[left] == values[right] }
 }
 
 class PatchValuesTest : FunSpec({

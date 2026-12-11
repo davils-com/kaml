@@ -44,7 +44,7 @@ internal class LiteralParser(private val cursor: PathCursor, maximumNumberLength
     }
 
     private fun keyword(): YamlNode? {
-        val entry = keywords.entries.firstOrNull { (word, _) -> isKeyword(word) } ?: return null
+        val entry = keywords.entries.firstOrNull { [word, _] -> isKeyword(word) } ?: return null
         cursor.advance(entry.key.length)
         return entry.value()
     }

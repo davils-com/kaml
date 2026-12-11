@@ -86,7 +86,7 @@ public class JsonSchemaRegistry internal constructor(builder: JsonSchemaRegistry
      *
      * @since 1.1.0
      */
-    public val resources: List<String> = documents.map { (uri, _) -> uri }.immutableList()
+    public val resources: List<String> = documents.map { [uri, _] -> uri }.immutableList()
 
     /**
      * Reads [schema] with [uri] as its base URI and resolves its references against itself and the resources, without
@@ -159,7 +159,7 @@ public class JsonSchemaRegistry internal constructor(builder: JsonSchemaRegistry
     override fun ValidationScope.validate() {
         val relative = resources.filterNot(Uris::isAbsolute)
         val sorted = resources.sorted()
-        val isDuplicated = sorted.zipWithNext().any { (first, second) -> first == second }
+        val isDuplicated = sorted.zipWithNext().any { [first, second] -> first == second }
         if (relative.isNotEmpty()) fail(::resources, RELATIVE, JsonSchemaViolationCodes.INVALID_URI)
         if (isDuplicated) fail(::resources, DUPLICATE, JsonSchemaViolationCodes.DUPLICATE_RESOURCE)
     }

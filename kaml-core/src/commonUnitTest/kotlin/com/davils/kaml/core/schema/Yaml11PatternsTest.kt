@@ -102,10 +102,10 @@ private val scanners: Map<String, (String) -> Boolean> = mapOf(
 )
 
 class Yaml11PatternsTest : FunSpec({
-    patterns.forEach { (name, cases) ->
+    patterns.forEach { [name, cases] ->
         context(name) {
             val scanner = scanners.getValue(name)
-            cases.forEach { (text, expected) ->
+            cases.forEach { [text, expected] ->
                 test("${"accepts".takeIf { expected } ?: "refuses"} \"$text\"") {
                     scanner(text) shouldBe expected
                 }

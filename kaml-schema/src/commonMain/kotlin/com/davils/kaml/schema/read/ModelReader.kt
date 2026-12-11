@@ -86,7 +86,7 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         val members = Instances.membersOf(mapping)
         val names = members.map(Member::name)
         if (names.size != names.toSet().size) problem(location, JsonSchemaViolationCodes.INVALID_KEYWORD, DUPLICATE)
-        shapes.problemsOf(mapping).forEach { (keyword, message) ->
+        shapes.problemsOf(mapping).forEach { [keyword, message] ->
             problem(location.child(keyword), JsonSchemaViolationCodes.INVALID_KEYWORD, message)
         }
         val typed = members.filter { member -> member.name in TypedKeywords.all }

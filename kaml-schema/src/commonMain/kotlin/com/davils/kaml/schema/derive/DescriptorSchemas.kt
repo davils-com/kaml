@@ -156,7 +156,7 @@ internal class DescriptorSchemas(
 
     private fun classOf(descriptor: SerialDescriptor, extra: List<Pair<String, YamlNode>>, depth: Int): YamlNode {
         val properties = (0 until descriptor.elementsCount).map { index -> propertyOf(descriptor, index, depth) }
-        val required = extra.map { (name, _) -> name } +
+        val required = extra.map { [name, _] -> name } +
             properties.filter { property -> property.isRequired && property.aliases.isEmpty() }.map(
                 DerivedProperty::name,
             )
@@ -199,7 +199,7 @@ internal class DescriptorSchemas(
     }
 
     private fun merged(base: List<Pair<String, YamlNode>>, added: Map<String, YamlNode>): List<Pair<String, YamlNode>> {
-        val taken = base.map { (keyword, _) -> keyword }.toSet()
+        val taken = base.map { [keyword, _] -> keyword }.toSet()
         val refused = added.keys.filter { keyword -> keyword in taken || keyword.startsWith("$") }
         require(refused.isEmpty()) {
             "An extension returned keywords the derivation sets: ${refused.joinToString { SafeText.quoted(it) }}"
@@ -289,4 +289,4 @@ internal class DescriptorSchemas(
 }
 
 private fun mapping(members: List<Pair<String, YamlNode>>): YamlNode.Mapping =
-    yamlMapping(members.map { (key, value) -> YamlEntry(yamlScalar(key), value) })
+    yamlMapping(members.map { [key, value] -> YamlEntry(yamlScalar(key), value) })

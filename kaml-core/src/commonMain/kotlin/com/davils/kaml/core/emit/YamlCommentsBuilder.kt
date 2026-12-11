@@ -64,7 +64,7 @@ public class YamlCommentsBuilder internal constructor() {
      * @since 1.0.0
      */
     public fun build(): YamlComments {
-        val frozen = byNode.mapValues { (_, lines) -> buildList { addAll(lines) } }
+        val frozen = byNode.mapValues { [_, lines] -> buildList { addAll(lines) } }
         return YamlComments(frozen)
     }
 }

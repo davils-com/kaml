@@ -187,8 +187,8 @@ class IRegexpTest : FunSpec({
 
     context("Unicode categories") {
         test("give the same answer on every platform") {
-            val wrongMembers = members.filter { (category, codePoint) -> !isIn(category, codePoint) }
-            val wrongStrangers = strangers.filter { (category, codePoint) -> isIn(category, codePoint) }
+            val wrongMembers = members.filter { [category, codePoint] -> !isIn(category, codePoint) }
+            val wrongStrangers = strangers.filter { [category, codePoint] -> isIn(category, codePoint) }
 
             wrongMembers.shouldBeEmpty()
             wrongStrangers.shouldBeEmpty()

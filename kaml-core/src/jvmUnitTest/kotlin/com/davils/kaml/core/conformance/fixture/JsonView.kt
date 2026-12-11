@@ -49,8 +49,8 @@ internal object JsonView {
 
     private fun mapping(node: YamlNode.Mapping): JsonElement? {
         val pairs = node.entries.map { entry -> (entry.key as? YamlNode.Scalar)?.value to of(entry.value) }
-        if (pairs.any { (key, value) -> key == null || value == null }) return null
-        return JsonObject(pairs.associate { (key, value) -> key.orEmpty() to (value ?: JsonNull) })
+        if (pairs.any { [key, value] -> key == null || value == null }) return null
+        return JsonObject(pairs.associate { [key, value] -> key.orEmpty() to (value ?: JsonNull) })
     }
 
     private fun scalar(node: YamlNode.Scalar): JsonElement {
@@ -61,7 +61,7 @@ internal object JsonView {
 
     private fun normalized(element: JsonElement): JsonElement = when (element) {
         is JsonArray -> JsonArray(element.map(::normalized))
-        is JsonObject -> JsonObject(element.mapValues { (_, value) -> normalized(value) })
+        is JsonObject -> JsonObject(element.mapValues { [_, value] -> normalized(value) })
         is JsonPrimitive -> number(element) ?: element
     }
 

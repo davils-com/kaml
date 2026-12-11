@@ -36,7 +36,7 @@ import com.davils.kaml.core.node.internal.NodeIdentity
  * @since 1.0.0
  */
 public class YamlComments internal constructor(byNode: Map<NodeIdentity, List<String>>) {
-    private val byNode: Map<NodeIdentity, List<String>> = byNode.mapValues { (_, lines) -> CommentLines.checked(lines) }
+    private val byNode: Map<NodeIdentity, List<String>> = byNode.mapValues { [_, lines] -> CommentLines.checked(lines) }
 
     /**
      * Whether no node has a comment.

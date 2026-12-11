@@ -234,7 +234,7 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
     }
 
     private fun shapesOf(schema: YamlNode.Mapping, address: SchemaAddress) {
-        shapes.problemsOf(schema).forEach { (keyword, message) ->
+        shapes.problemsOf(schema).forEach { [keyword, message] ->
             refuse(
                 address = address,
                 keyword = keyword,

@@ -58,7 +58,7 @@ internal object PatchNotation {
     private fun written(operation: JsonPatchOperation): YamlNode {
         val head = listOf("op" to yamlScalar(nameOf(operation)), "path" to yamlScalar(operation.path.text))
         val fields = head + extrasOf(operation)
-        return yamlMapping(fields.map { (key, value) -> YamlEntry(yamlScalar(key), value) })
+        return yamlMapping(fields.map { [key, value] -> YamlEntry(yamlScalar(key), value) })
     }
 
     private fun nameOf(operation: JsonPatchOperation): String = when (operation) {

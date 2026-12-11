@@ -73,7 +73,7 @@ class UnicodeInputTest : FunSpec({
     val yaml = Yaml.Default
 
     context("characters that YAML does not allow") {
-        disallowed.forEach { (name, characters) ->
+        disallowed.forEach { [name, characters] ->
             test("refuse $name") {
                 val result = yaml.parse("a: b${characters}c").shouldBeInstanceOf<YamlParseResult.Failed>()
                 val diagnostic = result.diagnostics.single { it.code == YamlDiagnosticCode.InvalidCharacter }
@@ -111,7 +111,7 @@ class UnicodeInputTest : FunSpec({
     }
 
     context("escapes") {
-        validEscapes.forEach { (escape, value) ->
+        validEscapes.forEach { [escape, value] ->
             test("decode $escape") {
                 yaml.root("\"$escape\"").string() shouldBe value
             }

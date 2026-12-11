@@ -131,8 +131,8 @@ private val invalidCases: List<Pair<String, String>> = listOf(
 class FormatsTest : FunSpec({
     context("formats") {
         test("accept and refuse as their grammars say") {
-            val wronglyRefused = validCases.filter { (format, text) -> accepts(format = format, text = text) != true }
-            val wronglyAccepted = invalidCases.filter { (format, text) ->
+            val wronglyRefused = validCases.filter { [format, text] -> accepts(format = format, text = text) != true }
+            val wronglyAccepted = invalidCases.filter { [format, text] ->
                 accepts(
                     format = format,
                     text = text,

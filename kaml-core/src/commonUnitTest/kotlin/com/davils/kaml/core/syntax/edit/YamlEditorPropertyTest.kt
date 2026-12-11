@@ -46,7 +46,7 @@ private val editLines: List<String> = listOf(
 
 private val indents: Arb<Int> = Arb.int(0..MOST_INDENT)
 
-private val indentedLines: Arb<String> = Arb.pair(indents, Arb.element(editLines)).map { (indent, line) ->
+private val indentedLines: Arb<String> = Arb.pair(indents, Arb.element(editLines)).map { [indent, line] ->
     " ".repeat(indent) + line
 }
 

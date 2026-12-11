@@ -51,13 +51,13 @@ private val validTags: Map<String, YamlTag> = mapOf(
 
 class TagValidationTest : FunSpec({
     context("a tag") {
-        invalidTags.forEach { (name, document) ->
+        invalidTags.forEach { [name, document] ->
             test("is refused when it is $name") {
                 Yaml.Default.problems(document) shouldContain YamlDiagnosticCode.InvalidTag
             }
         }
 
-        validTags.forEach { (document, tag) ->
+        validTags.forEach { [document, tag] ->
             test("is read as ${tag.uri}") {
                 val result = Yaml.Default.parse(document)
                 result.shouldBeInstanceOf<YamlParseResult.Parsed>()

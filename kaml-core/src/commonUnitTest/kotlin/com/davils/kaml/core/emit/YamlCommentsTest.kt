@@ -194,7 +194,7 @@ class YamlCommentsTest : FunSpec({
         test("refuse every character that could break the YAML or hide text, naming only its code point") {
             val root = yamlScalar(VALUE)
 
-            refused.forEach { (character, notation) ->
+            refused.forEach { [character, notation] ->
                 val failure = shouldThrow<IllegalArgumentException> {
                     yamlComments { comment(root, "ok\n$SECRET$character") }
                 }

@@ -91,7 +91,7 @@ class YamlSyntaxDiagnosticsTest : FunSpec({
     )
 
     context("syntax errors") {
-        expectations.forEach { (text, code) ->
+        expectations.forEach { [text, code] ->
             test("reports $code for ${text.replace(oldValue = "\n", newValue = "\\n")}") {
                 yaml.problems(text) shouldContain code
             }

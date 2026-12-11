@@ -46,7 +46,7 @@ internal class KeywordShapes(private val limits: JsonSchemaLimits) {
     }
 
     private fun problemOf(member: Member): String? {
-        val check = checks.firstOrNull { (keywords, _) -> member.name in keywords }?.second
+        val check = checks.firstOrNull { [keywords, _] -> member.name in keywords }?.second
         return check?.invoke(member.value)
     }
 

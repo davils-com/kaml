@@ -39,7 +39,7 @@ internal object JsonForms : ScalarForms {
     )
 
     override fun resolve(text: String): YamlTag? {
-        val recognized = recognizers.firstOrNull { (_, recognizes) -> recognizes(text) }
+        val recognized = recognizers.firstOrNull { [_, recognizes] -> recognizes(text) }
         return recognized?.first
     }
 

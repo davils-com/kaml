@@ -37,7 +37,7 @@ private val overflows: List<Pair<String, Yaml>> = listOf(
 
 class FloatOverflowTest : FunSpec({
     context("a float too large for a double") {
-        overflows.forEach { (document, reader) ->
+        overflows.forEach { [document, reader] ->
             test("is an invalid tagged value in $document read with ${reader.configuration.schema.name}") {
                 reader.problems(document) shouldContain YamlDiagnosticCode.InvalidTaggedValue
             }

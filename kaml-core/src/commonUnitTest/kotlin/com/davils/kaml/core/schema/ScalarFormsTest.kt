@@ -101,9 +101,9 @@ class ScalarFormsTest : FunSpec({
         YamlSchema.Core to coreValues,
         YamlSchema.Json to jsonValues,
         YamlSchema.Yaml11 to legacyValues,
-    ).forEach { (schema, values) ->
+    ).forEach { [schema, values] ->
         context("the schema ${schema.name}") {
-            values.forEach { (tag, text, expected) ->
+            values.forEach { [tag, text, expected] ->
                 test("reads \"$text\" with the tag ${tag.uri} as ${expected ?: "no value"}") {
                     schema.valueOf(tag, text) shouldBe expected
                 }

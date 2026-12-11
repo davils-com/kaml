@@ -46,7 +46,7 @@ private val samples: List<Pair<Double, String>> = listOf(
 
 class FloatTextTest : FunSpec({
     context("a finite double") {
-        samples.forEach { (value, text) ->
+        samples.forEach { [value, text] ->
             test("is written as $text on every target") {
                 FloatText.of(value) shouldBe text
             }

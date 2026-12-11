@@ -29,7 +29,7 @@ internal object Suite {
 
     val loader: JsonSchemaLoader = JsonSchemaLoader { uri -> documents[uri.removeSuffix("#")] }
 
-    fun casesOf(files: List<Pair<String, String>>): List<SuiteCase> = files.flatMap { (file, text) ->
+    fun casesOf(files: List<Pair<String, String>>): List<SuiteCase> = files.flatMap { [file, text] ->
         val groups = parsed(text) as YamlNode.Sequence
         groups.items.flatMap { group -> casesOf(file, group) }
     }

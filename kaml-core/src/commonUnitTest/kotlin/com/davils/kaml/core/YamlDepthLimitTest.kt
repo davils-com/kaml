@@ -126,7 +126,7 @@ class YamlDepthLimitTest : FunSpec({
     }
 
     context("a document parsed to the default depth") {
-        nestings.forEach { (name, nested) ->
+        nestings.forEach { [name, nested] ->
             listOf(UNTRUSTED_DEPTH - 1, UNTRUSTED_DEPTH, UNTRUSTED_DEPTH + 1).forEach { levels ->
                 test("of $levels $name composes or is refused as too deep") {
                     val result = Yaml.Default.parse(nested(levels))

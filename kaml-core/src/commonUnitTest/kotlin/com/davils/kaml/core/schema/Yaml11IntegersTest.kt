@@ -48,7 +48,7 @@ class Yaml11IntegersTest : FunSpec({
         }
 
         test("that matches its pattern has its value in decimal") {
-            wellFormed.forEach { (text, decimal) ->
+            wellFormed.forEach { [text, decimal] ->
                 Yaml11Forms.valueOf(YamlTag.INTEGER, text) shouldBe ScalarValue.Integer(decimal)
             }
         }

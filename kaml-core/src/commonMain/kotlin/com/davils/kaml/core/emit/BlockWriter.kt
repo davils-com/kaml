@@ -64,7 +64,7 @@ internal class BlockWriter(
     }
 
     private fun mapping(node: EmitNode.Mapping, indent: Int) {
-        node.entries.forEachIndexed { index, (key, value) ->
+        node.entries.forEachIndexed { index, [key, value] ->
             comments(node.comments.getOrNull(index).orEmpty(), indent)
             out.spaces(indent)
             entry(key, value, indent)
@@ -72,7 +72,7 @@ internal class BlockWriter(
     }
 
     private fun compactMapping(node: EmitNode.Mapping, column: Int) {
-        node.entries.forEachIndexed { index, (key, value) ->
+        node.entries.forEachIndexed { index, [key, value] ->
             if (index > 0) {
                 comments(node.comments.getOrNull(index).orEmpty(), column)
                 out.spaces(column)

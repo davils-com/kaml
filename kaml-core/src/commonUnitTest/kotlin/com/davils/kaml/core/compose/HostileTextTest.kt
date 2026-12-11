@@ -66,7 +66,7 @@ class HostileTextTest : FunSpec({
                     json to "- $name",
                     strict to "!t${percentEncoded(text)} x",
                 )
-                documents.forEach { (reader, document) ->
+                documents.forEach { [reader, document] ->
                     reader.parse(document).diagnostics.forEach { diagnostic ->
                         unsafeCodePointsIn(diagnostic.message).shouldBeEmpty()
                     }

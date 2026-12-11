@@ -53,7 +53,7 @@ private val startsOfDocuments: Map<String, String> = mapOf(
 
 class ByteOrderMarkTest : FunSpec({
     context("a byte order mark") {
-        insideDocuments.forEach { (name, text) ->
+        insideDocuments.forEach { [name, text] ->
             test("is an error inside $name") {
                 Yaml.Default.problems(text) shouldContain YamlDiagnosticCode.UnexpectedContent
             }
@@ -65,7 +65,7 @@ class ByteOrderMarkTest : FunSpec({
             edited.diagnostics shouldBe YamlSyntaxTree.parse(edited.text).diagnostics
         }
 
-        startsOfDocuments.forEach { (name, text) ->
+        startsOfDocuments.forEach { [name, text] ->
             test("is accepted at the start of $name") {
                 Yaml.Default.parse(text).shouldBeInstanceOf<YamlParseResult.Parsed>()
             }

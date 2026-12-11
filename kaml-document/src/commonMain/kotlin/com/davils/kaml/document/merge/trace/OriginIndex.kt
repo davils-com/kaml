@@ -27,7 +27,7 @@ internal class OriginIndex(origins: Map<JsonPointer, String>) {
     private val originsAt = arrayListOf<String?>(null)
 
     init {
-        origins.forEach { (pointer, origin) -> originsAt[locationOf(pointer)] = origin }
+        origins.forEach { [pointer, origin] -> originsAt[locationOf(pointer)] = origin }
     }
 
     fun originOf(pointer: JsonPointer): String? {

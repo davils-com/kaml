@@ -54,7 +54,7 @@ internal class FlowWriter(private val styler: ScalarStyler, private val tags: Ta
 
     private fun mapping(node: EmitNode.Mapping, out: OutputBuffer) {
         out.append('{')
-        node.entries.forEachIndexed { index, (key, value) ->
+        node.entries.forEachIndexed { index, [key, value] ->
             if (index > 0) out.append(SEPARATOR)
             inline(key, ScalarContext.FLOW_KEY, out)
             if (key is EmitNode.Alias) out.append(' ')

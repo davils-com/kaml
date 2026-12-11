@@ -99,7 +99,7 @@ private val legacyTags: Map<String, YamlTag> = mapOf(
 
 class YamlSchemaTest : FunSpec({
     context("the core schema") {
-        coreTags.forEach { (text, tag) ->
+        coreTags.forEach { [text, tag] ->
             test(resolution(text, tag)) {
                 YamlSchema.Core.resolvePlain(text) shouldBe tag
             }
@@ -107,7 +107,7 @@ class YamlSchemaTest : FunSpec({
     }
 
     context("the JSON schema") {
-        jsonTags.forEach { (text, tag) ->
+        jsonTags.forEach { [text, tag] ->
             test(resolution(text, tag)) {
                 YamlSchema.Json.resolvePlain(text) shouldBe (tag ?: YamlTag.STRING)
                 YamlSchema.Json.plainTagOf(text) shouldBe tag
@@ -139,7 +139,7 @@ class YamlSchemaTest : FunSpec({
     }
 
     context("the YAML 1.1 schema") {
-        legacyTags.forEach { (text, tag) ->
+        legacyTags.forEach { [text, tag] ->
             test(resolution(text, tag)) {
                 YamlSchema.Yaml11.resolvePlain(text) shouldBe tag
             }

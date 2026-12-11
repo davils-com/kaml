@@ -31,7 +31,7 @@ internal sealed class MatchFunction(override val name: String) : PathFunction {
     override val result: ResultType = ResultType.Logical
 
     override fun evaluate(arguments: List<ArgumentValue>, context: FunctionContext): ArgumentValue {
-        val (subject, pattern) = arguments.map { argument -> textOf((argument as ArgumentValue.Value).node) }
+        val [subject, pattern] = arguments.map { argument -> textOf((argument as ArgumentValue.Value).node) }
         val regexp = subject?.let { pattern }?.let(context::regexpOf)
         val isMatch = subject != null && regexp != null && checked(regexp, subject, context.budget)
         return ArgumentValue.Logical(isMatch)
