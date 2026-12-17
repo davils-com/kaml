@@ -69,22 +69,38 @@ internal class MergePatchEditing(
 
     private data class Place(val pointer: JsonPointer, val node: YamlNode?)
 
+    private class Merge(val current: YamlSyntaxTree, val place: Place, val patch: YamlNode)
+
     private inner class Edits(private val root: YamlNode) {
-        fun merged(current: YamlSyntaxTree, place: Place, patch: YamlNode): SyntaxStep {
+        private val merging = DeepRecursiveFunction<Merge, SyntaxStep> { merge ->
+            merged(merge.current, merge.place, merge.patch)
+        }
+
+        fun merged(current: YamlSyntaxTree, place: Place, patch: YamlNode): SyntaxStep =
+            merging(Merge(current = current, place = place, patch = patch))
+
+        private suspend fun DeepRecursiveScope<Merge, SyntaxStep>.merged(
+            current: YamlSyntaxTree,
+            place: Place,
+            patch: YamlNode,
+        ): SyntaxStep {
             depth.checkDepth(place.pointer.tokens.size)
             val target = place.node as? YamlNode.Mapping
             val members = patch as? YamlNode.Mapping
             if (target == null || members == null) return replaced(current, place, patch)
             val index = MemberIndex(target, work)
-            val initial: SyntaxStep = SyntaxStep.Done(current)
-            return members.entries.fold(initial) { step, member ->
-                step.then { edited ->
-                    withMember(current = edited, parent = place.pointer, member = member, index = index)
+            var step: SyntaxStep = SyntaxStep.Done(current)
+            members.entries.forEach { member ->
+                val done = step as? SyntaxStep.Done
+                val next = done?.let { found ->
+                    withMember(current = found.tree, parent = place.pointer, member = member, index = index)
                 }
+                step = next ?: step
             }
+            return step
         }
 
-        private fun withMember(
+        private suspend fun DeepRecursiveScope<Merge, SyntaxStep>.withMember(
             current: YamlSyntaxTree,
             parent: JsonPointer,
             member: YamlEntry,
@@ -94,14 +110,22 @@ internal class MergePatchEditing(
             return memberChanged(current, Place(parent.child(key), index.valueOf(key)), member.value)
         }
 
-        private fun memberChanged(current: YamlSyntaxTree, place: Place, value: YamlNode): SyntaxStep {
+        private suspend fun DeepRecursiveScope<Merge, SyntaxStep>.memberChanged(
+            current: YamlSyntaxTree,
+            place: Place,
+            value: YamlNode,
+        ): SyntaxStep {
             if (value.isNull) return removed(current, place)
             return nestedOrReplaced(current, place, value)
         }
 
-        private fun nestedOrReplaced(current: YamlSyntaxTree, place: Place, value: YamlNode): SyntaxStep {
+        private suspend fun DeepRecursiveScope<Merge, SyntaxStep>.nestedOrReplaced(
+            current: YamlSyntaxTree,
+            place: Place,
+            value: YamlNode,
+        ): SyntaxStep {
             val isNested = value is YamlNode.Mapping && place.node is YamlNode.Mapping
-            if (isNested) return merged(current, place, value)
+            if (isNested) return callRecursive(Merge(current = current, place = place, patch = value))
             return replaced(current, place, value)
         }
 

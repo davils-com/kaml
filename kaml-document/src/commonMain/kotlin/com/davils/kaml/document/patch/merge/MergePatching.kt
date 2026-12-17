@@ -34,9 +34,18 @@ internal class MergePatching(limits: YamlLimits) {
     private val budget = WorkBudget(limits.maximumNodes, "maximumNodes")
     private val count = NodeCount(budget, limits.maximumDepth)
 
-    fun merged(target: YamlNode?, patch: YamlNode): YamlNode = merged(target, patch, 0)
+    private val merging = DeepRecursiveFunction<Patched, YamlNode> { patched ->
+        merged(target = patched.target, patch = patched.patch, depth = patched.depth)
+    }
 
-    private fun merged(target: YamlNode?, patch: YamlNode, depth: Int): YamlNode {
+    fun merged(target: YamlNode?, patch: YamlNode): YamlNode =
+        merging(Patched(target = target, patch = patch, depth = 0))
+
+    private suspend fun DeepRecursiveScope<Patched, YamlNode>.merged(
+        target: YamlNode?,
+        patch: YamlNode,
+        depth: Int,
+    ): YamlNode {
         val members = patch as? YamlNode.Mapping ?: return charged(patch, depth)
         count.checkDepth(depth)
         val base = target as? YamlNode.Mapping ?: yamlMapping(emptyList())
@@ -50,13 +59,17 @@ internal class MergePatching(limits: YamlLimits) {
         return GraphNodes.withEntries(base, slots.items, anchor = null)
     }
 
-    private fun withMember(slots: KeyedSlots<YamlEntry>, member: YamlEntry, depth: Int) {
+    private suspend fun DeepRecursiveScope<Patched, YamlNode>.withMember(
+        slots: KeyedSlots<YamlEntry>,
+        member: YamlEntry,
+        depth: Int,
+    ) {
         count.charge(member.key, depth + 1)
         val token = Members.tokenOf(member.key)
         val position = slots.positionOf(token, member.key)
         if (member.value.isNull) return slots.remove(position)
         val existing = position?.let(slots::at)
-        val value = merged(target = existing?.value, patch = member.value, depth = depth + 1)
+        val value = callRecursive(Patched(target = existing?.value, patch = member.value, depth = depth + 1))
         val entry = YamlEntry(key = existing?.key ?: member.key, value = value)
         if (position == null) return slots.append(entry)
         slots.replace(position, entry)
@@ -66,4 +79,6 @@ internal class MergePatching(limits: YamlLimits) {
         count.charge(patch, depth)
         return patch
     }
+
+    private class Patched(val target: YamlNode?, val patch: YamlNode, val depth: Int)
 }
