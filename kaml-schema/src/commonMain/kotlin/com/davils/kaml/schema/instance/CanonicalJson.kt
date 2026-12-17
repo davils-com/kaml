@@ -27,13 +27,21 @@ internal class CanonicalJson(
     private val maximumDepth: Int,
     private val maximumNumberLength: Int,
 ) {
+    private val writing = DeepRecursiveFunction<Written, Boolean> { written ->
+        write(written.node, written.text, written.depth)
+    }
+
     fun of(node: YamlNode): String? {
         val text = StringBuilder()
-        val isWritten = write(node, text, depth = 0)
+        val isWritten = writing(Written(node = node, text = text, depth = 0))
         return text.toString().takeIf { isWritten }
     }
 
-    private fun write(node: YamlNode, text: StringBuilder, depth: Int): Boolean {
+    private suspend fun DeepRecursiveScope<Written, Boolean>.write(
+        node: YamlNode,
+        text: StringBuilder,
+        depth: Int,
+    ): Boolean {
         val isAdmitted = depth <= maximumDepth && budget.tryCharge()
         if (!isAdmitted) return false
         return when (node) {
@@ -49,17 +57,25 @@ internal class CanonicalJson(
         return budget.tryCharge(value.length.toLong())
     }
 
-    private fun sequence(node: YamlNode.Sequence, text: StringBuilder, depth: Int): Boolean {
+    private suspend fun DeepRecursiveScope<Written, Boolean>.sequence(
+        node: YamlNode.Sequence,
+        text: StringBuilder,
+        depth: Int,
+    ): Boolean {
         text.append('[')
         val isWritten = node.items.all { item ->
             text.append(',')
-            write(item, text, depth + 1)
+            callRecursive(Written(node = item, text = text, depth = depth + 1))
         }
         text.append(']')
         return isWritten
     }
 
-    private fun mapping(node: YamlNode.Mapping, text: StringBuilder, depth: Int): Boolean {
+    private suspend fun DeepRecursiveScope<Written, Boolean>.mapping(
+        node: YamlNode.Mapping,
+        text: StringBuilder,
+        depth: Int,
+    ): Boolean {
         val members = Instances.membersOf(node)
         val sorted = members.sortedBy(Member::name)
         text.append('{')
@@ -69,9 +85,11 @@ internal class CanonicalJson(
             text.append(':')
             text.append(name)
             text.append('=')
-            write(value, text, depth + 1)
+            callRecursive(Written(node = value, text = text, depth = depth + 1))
         }
         text.append('}')
         return isWritten && budget.tryCharge(members.size.toLong())
     }
+
+    private class Written(val node: YamlNode, val text: StringBuilder, val depth: Int)
 }

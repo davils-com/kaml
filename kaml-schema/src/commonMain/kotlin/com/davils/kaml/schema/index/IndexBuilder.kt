@@ -48,6 +48,10 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
     private val shapes = KeywordShapes(limits)
     private var isRefused = false
 
+    private val walking = DeepRecursiveFunction<Walk, Unit> { walk ->
+        walked(walk.address, walk.parent, walk.isResourceRoot)
+    }
+
     private val index: SchemaIndex
         get() = SchemaIndex(
             resources = resources,
@@ -93,7 +97,7 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
                 vocabularies = Vocabulary.standard,
                 resource = root,
             )
-            walk(root, scope, isResourceRoot = true)
+            walking(Walk(address = root, parent = scope, isResourceRoot = true))
         }
         resolveReferences()
     }
@@ -108,7 +112,11 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         if (base !in resources) resources[base] = SchemaAddress(document, JsonPointer.ROOT, document.root)
     }
 
-    private fun walk(address: SchemaAddress, parent: SchemaScope, isResourceRoot: Boolean) {
+    private suspend fun DeepRecursiveScope<Walk, Unit>.walked(
+        address: SchemaAddress,
+        parent: SchemaScope,
+        isResourceRoot: Boolean,
+    ) {
         val schema = address.node as? YamlNode.Mapping
         if (schema == null) {
             scopes[address.key] = parent
@@ -120,7 +128,9 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         referencesOf(schema, scope, address)
         patternsOf(schema, address)
         Subschemas.of(schema, scope.dialect).forEach { tokens ->
-            address.child(tokens)?.let { child -> walk(child, scope, isResourceRoot = false) }
+            address.child(tokens)?.let { child ->
+                callRecursive(Walk(address = child, parent = scope, isResourceRoot = false))
+            }
         }
     }
 
@@ -306,7 +316,7 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         if (target == null) unresolved.add(absolute)
         val unwalked = target?.takeIf { found -> found.key !in scopes }
         val scope = unwalked?.let(index::scopeOf)
-        if (unwalked != null && scope != null) walk(unwalked, scope, isResourceRoot = false)
+        if (unwalked != null && scope != null) walking(Walk(address = unwalked, parent = scope, isResourceRoot = false))
     }
 
     private fun refuse(document: SchemaDocument, code: ViolationCode, message: String) {
@@ -323,6 +333,8 @@ internal class IndexBuilder(private val defaultDialect: JsonSchemaDialect, priva
         val location = address.pointer.child(keyword)
         problems.add(JsonSchemaProblem(code = code, location = location, uri = address.document.uri, message = message))
     }
+
+    private class Walk(val address: SchemaAddress, val parent: SchemaScope, val isResourceRoot: Boolean)
 
     private data class DialectChoice(val dialect: JsonSchemaDialect, val vocabularies: Set<Vocabulary>)
 

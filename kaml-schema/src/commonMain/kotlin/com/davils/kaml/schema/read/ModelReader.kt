@@ -45,6 +45,10 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
     private val problems = ArrayList<JsonSchemaProblem>()
     private val shapes = KeywordShapes(limits)
 
+    private val reading = DeepRecursiveFunction<Located, JsonSchemaNode?> { located ->
+        schemaOf(located.node, located.location)
+    }
+
     fun parse(text: String, yaml: Yaml): JsonSchemaParsing {
         val parsed = yaml.parse(text) as? YamlParseResult.Parsed
         val root = parsed?.run { stream.single }?.root
@@ -60,13 +64,16 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         val isTooDeep = node.depth > limits.maximumSchemaDepth
         if (isTooLarge) problem(JsonPointer.ROOT, JsonSchemaViolationCodes.TOO_MANY_NODES, TOO_LARGE)
         if (isTooDeep) problem(JsonPointer.ROOT, JsonSchemaViolationCodes.TOO_DEEP, TOO_DEEP)
-        val schema = schemaOf(node, JsonPointer.ROOT).takeIf { !isTooLarge && !isTooDeep }
+        val schema = reading(Located(node = node, location = JsonPointer.ROOT)).takeIf { !isTooLarge && !isTooDeep }
         return schema?.takeIf { problems.isEmpty() }?.let(
             JsonSchemaParsing::Parsed,
         ) ?: JsonSchemaParsing.Failed(problems)
     }
 
-    private fun schemaOf(node: YamlNode, location: JsonPointer): JsonSchemaNode? = when (node) {
+    private suspend fun DeepRecursiveScope<Located, JsonSchemaNode?>.schemaOf(
+        node: YamlNode,
+        location: JsonPointer,
+    ): JsonSchemaNode? = when (node) {
         is YamlNode.Mapping -> objectOf(node, location)
         is YamlNode.Scalar -> booleanOf(node, location)
         is YamlNode.Sequence -> notASchema(location)
@@ -82,7 +89,10 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         return null
     }
 
-    private fun objectOf(mapping: YamlNode.Mapping, location: JsonPointer): JsonSchemaNode {
+    private suspend fun DeepRecursiveScope<Located, JsonSchemaNode?>.objectOf(
+        mapping: YamlNode.Mapping,
+        location: JsonPointer,
+    ): JsonSchemaNode {
         val members = Instances.membersOf(mapping)
         val names = members.map(Member::name)
         if (names.size != names.toSet().size) problem(location, JsonSchemaViolationCodes.INVALID_KEYWORD, DUPLICATE)
@@ -91,7 +101,7 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         }
         val typed = members.filter { member -> member.name in TypedKeywords.all }
         val subschemas = typed.filter { member -> member.name in TypedKeywords.SCHEMA }.mapNotNull { [name, value] ->
-            schemaOf(value, location.child(name))?.let { schema -> name to schema }
+            callRecursive(Located(node = value, location = location.child(name)))?.let { schema -> name to schema }
         }
         val lists = typed.filter { member -> member.name in TypedKeywords.SCHEMAS }.map { member ->
             member.name to schemaListOf(member, location.child(member.name))
@@ -120,24 +130,27 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
         return JsonSchemaObject(parts)
     }
 
-    private fun schemaListOf(member: Member, location: JsonPointer): List<JsonSchemaNode> {
+    private suspend fun DeepRecursiveScope<Located, JsonSchemaNode?>.schemaListOf(
+        member: Member,
+        location: JsonPointer,
+    ): List<JsonSchemaNode> {
         val items = (member.value as? YamlNode.Sequence)?.items
         if (items.isNullOrEmpty()) problem(location, JsonSchemaViolationCodes.INVALID_KEYWORD, NOT_A_LIST)
         val schemas = items.orEmpty().mapIndexedNotNull { index, item ->
-            schemaOf(
-                item,
-                location.child(index.toString()),
-            )
+            callRecursive(Located(node = item, location = location.child(index.toString())))
         }
         return schemas.immutableList()
     }
 
-    private fun schemaMapOf(member: Member, location: JsonPointer): Map<String, JsonSchemaNode> {
+    private suspend fun DeepRecursiveScope<Located, JsonSchemaNode?>.schemaMapOf(
+        member: Member,
+        location: JsonPointer,
+    ): Map<String, JsonSchemaNode> {
         val mapping = member.value as? YamlNode.Mapping
         if (mapping == null) problem(location, JsonSchemaViolationCodes.INVALID_KEYWORD, NOT_A_MAP)
         val members = mapping?.let(Instances::membersOf).orEmpty()
         val entries = members.mapNotNull { [name, value] ->
-            schemaOf(value, location.child(name))?.let { schema -> name to schema }
+            callRecursive(Located(node = value, location = location.child(name)))?.let { schema -> name to schema }
         }
         return KeyedView(entries)
     }
@@ -160,6 +173,8 @@ internal class ModelReader(private val limits: JsonSchemaLimits) {
     private fun problem(location: JsonPointer, code: ViolationCode, message: String) {
         problems.add(JsonSchemaProblem(code = code, location = location, uri = SOURCE, message = message))
     }
+
+    private class Located(val node: YamlNode, val location: JsonPointer)
 
     private companion object {
         const val SOURCE: String = ""
