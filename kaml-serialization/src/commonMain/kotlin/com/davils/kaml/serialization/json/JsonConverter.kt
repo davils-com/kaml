@@ -32,13 +32,17 @@ import kotlinx.serialization.json.JsonPrimitive
 internal class JsonConverter(limits: YamlLimits) {
     private val budget = WalkBudget.reading(limits)
 
+    private val converting = DeepRecursiveFunction<Nesting, JsonElement> { nesting ->
+        element(nesting.node, nesting.depth)
+    }
+
     fun convert(node: YamlNode): YamlJsonConversion = try {
-        YamlJsonConversion.Converted.of(element(node, depth = 0))
+        YamlJsonConversion.Converted.of(converting(Nesting(node = node, depth = 0)))
     } catch (refused: RefusedNode) {
         refused.conversion
     }
 
-    private fun element(node: YamlNode, depth: Int): JsonElement {
+    private suspend fun DeepRecursiveScope<Nesting, JsonElement>.element(node: YamlNode, depth: Int): JsonElement {
         if (!budget.admits()) refuse(node, "The node expands to more than ${budget.allowance} nodes")
         return when (node) {
             is YamlNode.Scalar -> scalar(node)
@@ -47,12 +51,18 @@ internal class JsonConverter(limits: YamlLimits) {
         }
     }
 
-    private fun items(node: YamlNode.Sequence, depth: Int): List<JsonElement> {
+    private suspend fun DeepRecursiveScope<Nesting, JsonElement>.items(
+        node: YamlNode.Sequence,
+        depth: Int,
+    ): List<JsonElement> {
         enter(node, depth)
-        return node.items.map { item -> element(item, depth) }
+        return node.items.map { item -> callRecursive(Nesting(node = item, depth = depth)) }
     }
 
-    private fun members(node: YamlNode.Mapping, depth: Int): Map<String, JsonElement> {
+    private suspend fun DeepRecursiveScope<Nesting, JsonElement>.members(
+        node: YamlNode.Mapping,
+        depth: Int,
+    ): Map<String, JsonElement> {
         enter(node, depth)
         val entries = node.entries
         val repeat = JsonMembers.firstRepeat(entries.map { entry -> nameOf(entry.key) })
@@ -61,7 +71,7 @@ internal class JsonConverter(limits: YamlLimits) {
         entries.forEachIndexed { index, entry ->
             names.add(keyOf(entry.key))
             if (index == repeat) refuse(entry.key, "JSON keys must be unique")
-            elements.add(element(entry.value, depth))
+            elements.add(callRecursive(Nesting(node = entry.value, depth = depth)))
         }
         return JsonMembers(names, elements)
     }
@@ -100,6 +110,8 @@ internal class JsonConverter(limits: YamlLimits) {
 
     private fun refuse(node: YamlNode, reason: String): Nothing =
         throw RefusedNode(YamlJsonConversion.Refused.of(node, reason))
+
+    private class Nesting(val node: YamlNode, val depth: Int)
 
     private class RefusedNode(val conversion: YamlJsonConversion.Refused) : RuntimeException(conversion.reason)
 

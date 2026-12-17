@@ -37,9 +37,16 @@ import kotlinx.serialization.json.JsonPrimitive
 internal class YamlNodeConverter(private val limits: YamlLimits) {
     private val budget = WalkBudget.reading(limits)
 
-    fun convert(element: JsonElement): YamlNode = node(element, depth = 0)
+    private val converting = DeepRecursiveFunction<Nesting, YamlNode> { nesting ->
+        node(
+            nesting.element,
+            nesting.depth,
+        )
+    }
 
-    private fun node(element: JsonElement, depth: Int): YamlNode {
+    fun convert(element: JsonElement): YamlNode = converting(Nesting(element = element, depth = 0))
+
+    private suspend fun DeepRecursiveScope<Nesting, YamlNode>.node(element: JsonElement, depth: Int): YamlNode {
         if (!budget.admits()) refuse("The element expands to more than ${budget.allowance} elements")
         return when (element) {
             is JsonPrimitive -> primitive(element)
@@ -48,14 +55,16 @@ internal class YamlNodeConverter(private val limits: YamlLimits) {
         }
     }
 
-    private fun items(array: JsonArray, depth: Int): List<YamlNode> {
+    private suspend fun DeepRecursiveScope<Nesting, YamlNode>.items(array: JsonArray, depth: Int): List<YamlNode> {
         enter(depth)
-        return array.map { item -> node(item, depth) }
+        return array.map { item -> callRecursive(Nesting(element = item, depth = depth)) }
     }
 
-    private fun entries(json: JsonObject, depth: Int): List<YamlEntry> {
+    private suspend fun DeepRecursiveScope<Nesting, YamlNode>.entries(json: JsonObject, depth: Int): List<YamlEntry> {
         enter(depth)
-        return json.map { member -> YamlEntry(key = text(member.key), value = node(member.value, depth)) }
+        return json.map { member ->
+            YamlEntry(key = text(member.key), value = callRecursive(Nesting(element = member.value, depth = depth)))
+        }
     }
 
     private fun enter(depth: Int) {
@@ -87,6 +96,8 @@ internal class YamlNodeConverter(private val limits: YamlLimits) {
     }
 
     private fun refuse(reason: String): Nothing = throw SerializationException(reason)
+
+    private class Nesting(val element: JsonElement, val depth: Int)
 
     private companion object {
         const val INTEGER_REASON: String = "A JSON integer is outside the range of a Long"
