@@ -37,6 +37,8 @@ internal class Representer(
     private val anchors = AnchorNames(taken = takenAnchors)
     private var resolution = PlainResolution.of(configuration, version = null)
 
+    private val representing = DeepRecursiveFunction<Nesting, EmitNode> { nesting -> node(nesting) }
+
     fun document(document: YamlDocument, version: YamlVersion? = document.version): EmitDocument {
         references.clear()
         names.clear()
@@ -44,7 +46,7 @@ internal class Representer(
         resolution = PlainResolution.of(configuration, version)
         count(document.root)
         return EmitDocument(
-            root = node(document.root, depth = 0),
+            root = representing(Nesting(node = document.root, depth = 0)),
             version = document.version,
             tagDirectives = document.tagDirectives,
             isExplicitStart = document.isExplicitStart,
@@ -72,28 +74,40 @@ internal class Representer(
         is YamlNode.Mapping -> node.entries.flatMap { entry -> listOf(entry.key, entry.value) }
     }
 
-    private fun node(node: YamlNode, depth: Int): EmitNode {
+    private suspend fun DeepRecursiveScope<Nesting, EmitNode>.node(nesting: Nesting): EmitNode {
+        val node = nesting.node
         val existing = names[NodeIdentity(node)]
         if (existing != null) return EmitNode.Alias(existing)
         val anchor = anchorFor(node)
         return when (node) {
             is YamlNode.Scalar -> scalar(node, anchor)
-            is YamlNode.Sequence -> sequence(node, anchor, nested(depth))
-            is YamlNode.Mapping -> mapping(node, anchor, nested(depth))
+            is YamlNode.Sequence -> sequence(node, anchor, nested(nesting.depth))
+            is YamlNode.Mapping -> mapping(node, anchor, nested(nesting.depth))
         }
     }
 
-    private fun sequence(node: YamlNode.Sequence, anchor: String?, depth: Int): EmitNode.Sequence = EmitNode.Sequence(
-        items = node.items.map { item -> node(item, depth) },
+    private suspend fun DeepRecursiveScope<Nesting, EmitNode>.sequence(
+        node: YamlNode.Sequence,
+        anchor: String?,
+        depth: Int,
+    ): EmitNode.Sequence = EmitNode.Sequence(
+        items = node.items.map { item -> callRecursive(Nesting(node = item, depth = depth)) },
         style = node.style,
         anchor = anchor,
         tag = node.tag.takeIf { it != YamlTag.SEQUENCE },
     )
 
-    private fun mapping(node: YamlNode.Mapping, anchor: String?, depth: Int): EmitNode.Mapping {
+    private suspend fun DeepRecursiveScope<Nesting, EmitNode>.mapping(
+        node: YamlNode.Mapping,
+        anchor: String?,
+        depth: Int,
+    ): EmitNode.Mapping {
         val ordered = ordered(node)
         return EmitNode.Mapping(
-            entries = ordered.map { entry -> node(entry.key, depth) to node(entry.value, depth) },
+            entries = ordered.map { entry ->
+                val key = callRecursive(Nesting(node = entry.key, depth = depth))
+                key to callRecursive(Nesting(node = entry.value, depth = depth))
+            },
             comments = ordered.map { entry -> comments.of(entry.key) },
             style = node.style,
             anchor = anchor,
@@ -139,6 +153,8 @@ internal class Representer(
 
     private fun keeps(text: String, node: YamlNode.Scalar): Boolean =
         resolution.keeps(text = text, tag = node.tag, value = node.canonical)
+
+    private class Nesting(val node: YamlNode, val depth: Int)
 
     companion object {
         private val implicitTags: Set<YamlTag> = setOf(

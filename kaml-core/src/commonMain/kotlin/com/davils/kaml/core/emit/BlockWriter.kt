@@ -28,6 +28,13 @@ internal class BlockWriter(
     private val flow = FlowWriter(styler, tags)
     private val lineBreak = options.lineBreak.text
 
+    private val writing = DeepRecursiveFunction<Step, Unit> { step ->
+        when (step) {
+            is Step.Nested -> nested(step.node, step.placement, step.isLineStart)
+            is Step.Compact -> compact(step.node, step.column)
+        }
+    }
+
     fun root(node: EmitNode, isAfterMarker: Boolean) {
         if (isInline(node, ScalarContext.DOCUMENT)) {
             if (isAfterMarker) out.append(' ')
@@ -39,7 +46,8 @@ internal class BlockWriter(
         val hasHeader = isAfterMarker || properties.isNotEmpty()
         if (isAfterMarker) appendProperties(properties)
         if (!isAfterMarker) out.append(properties)
-        nested(node, Placement(indent = 0, parentIndent = ROOT), startsLine = !hasHeader)
+        val placement = Placement(indent = 0, parentIndent = ROOT)
+        writing(Step.Nested(node = node, placement = placement, isLineStart = !hasHeader))
     }
 
     fun comments(lines: List<String>, indent: Int) {
@@ -52,7 +60,11 @@ internal class BlockWriter(
         }
     }
 
-    private fun nested(node: EmitNode, placement: Placement, startsLine: Boolean) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.nested(
+        node: EmitNode,
+        placement: Placement,
+        startsLine: Boolean,
+    ) {
         val scalar = node as? EmitNode.Scalar
         if (scalar != null) {
             blockScalar(scalar, placement, startsLine)
@@ -63,7 +75,7 @@ internal class BlockWriter(
         if (node is EmitNode.Sequence) sequence(node, placement.indent)
     }
 
-    private fun mapping(node: EmitNode.Mapping, indent: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.mapping(node: EmitNode.Mapping, indent: Int) {
         node.entries.forEachIndexed { index, [key, value] ->
             comments(node.comments.getOrNull(index).orEmpty(), indent)
             out.spaces(indent)
@@ -71,7 +83,7 @@ internal class BlockWriter(
         }
     }
 
-    private fun compactMapping(node: EmitNode.Mapping, column: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.compactMapping(node: EmitNode.Mapping, column: Int) {
         node.entries.forEachIndexed { index, [key, value] ->
             if (index > 0) {
                 comments(node.comments.getOrNull(index).orEmpty(), column)
@@ -81,14 +93,14 @@ internal class BlockWriter(
         }
     }
 
-    private fun entry(key: EmitNode, value: EmitNode, indent: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.entry(key: EmitNode, value: EmitNode, indent: Int) {
         val simpleKey = simpleKeyOf(key)
         if (simpleKey == null) {
             out.append('?')
-            compact(key, indent)
+            callRecursive(Step.Compact(node = key, column = indent))
             out.spaces(indent)
             out.append(':')
-            compact(value, indent)
+            callRecursive(Step.Compact(node = value, column = indent))
             return
         }
         out.append(simpleKey)
@@ -105,7 +117,7 @@ internal class BlockWriter(
         return probe.toString().takeIf { !probe.isOverflowed }
     }
 
-    private fun value(node: EmitNode, indent: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.value(node: EmitNode, indent: Int) {
         if (isInline(node, ScalarContext.BLOCK)) {
             inlineValue(node)
             return
@@ -114,26 +126,27 @@ internal class BlockWriter(
         val nested = indent + options.indent
         val sequenceIndent = nested.takeIf { options.isSequenceIndented } ?: indent
         val childIndent = sequenceIndent.takeIf { node is EmitNode.Sequence } ?: nested
-        nested(node, Placement(indent = childIndent, parentIndent = indent), startsLine = false)
+        val placement = Placement(indent = childIndent, parentIndent = indent)
+        callRecursive(Step.Nested(node = node, placement = placement, isLineStart = false))
     }
 
-    private fun sequence(node: EmitNode.Sequence, indent: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.sequence(node: EmitNode.Sequence, indent: Int) {
         node.items.forEach { item ->
             out.spaces(indent)
             out.append('-')
-            compact(item, indent)
+            callRecursive(Step.Compact(node = item, column = indent))
         }
     }
 
-    private fun compactSequence(node: EmitNode.Sequence, column: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.compactSequence(node: EmitNode.Sequence, column: Int) {
         node.items.forEachIndexed { index, item ->
             if (index > 0) out.spaces(column)
             out.append('-')
-            compact(item, column)
+            callRecursive(Step.Compact(node = item, column = column))
         }
     }
 
-    private fun compact(node: EmitNode, column: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.compact(node: EmitNode, column: Int) {
         if (isInline(node, ScalarContext.BLOCK)) {
             inlineValue(node)
             return
@@ -145,7 +158,8 @@ internal class BlockWriter(
             return
         }
         appendProperties(properties)
-        nested(node, Placement(indent = column + options.indent, parentIndent = column), startsLine = false)
+        val placement = Placement(indent = column + options.indent, parentIndent = column)
+        callRecursive(Step.Nested(node = node, placement = placement, isLineStart = false))
     }
 
     private fun isCompactable(node: EmitNode): Boolean {
@@ -153,7 +167,7 @@ internal class BlockWriter(
         return node is EmitNode.Sequence
     }
 
-    private fun compactCollection(node: EmitNode, column: Int) {
+    private suspend fun DeepRecursiveScope<Step, Unit>.compactCollection(node: EmitNode, column: Int) {
         if (node is EmitNode.Mapping) compactMapping(node, column)
         if (node is EmitNode.Sequence) compactSequence(node, column)
     }
@@ -191,6 +205,12 @@ internal class BlockWriter(
         style == YamlCollectionStyle.Flow && options.isStylePreserved
 
     private data class Placement(val indent: Int, val parentIndent: Int)
+
+    private sealed interface Step {
+        class Nested(val node: EmitNode, val placement: Placement, val isLineStart: Boolean) : Step
+
+        class Compact(val node: EmitNode, val column: Int) : Step
+    }
 
     private companion object {
         const val ROOT: Int = -1
