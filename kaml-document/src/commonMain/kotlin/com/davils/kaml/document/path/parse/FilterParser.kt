@@ -33,16 +33,24 @@ internal class FilterParser(
     private val typing = FilterTyping(cursor)
     private val functions = FunctionParser(cursor, this, typing)
 
-    fun logical(): FilterExpression {
+    private val logicals = DeepRecursiveFunction<Unit, FilterExpression> { logical() }
+
+    private val primaries = DeepRecursiveFunction<Unit, Primary> { primary() }
+
+    suspend fun DeepRecursiveScope<*, *>.nestedLogical(): FilterExpression = logicals.callRecursive(Unit)
+
+    suspend fun DeepRecursiveScope<*, *>.nestedPrimary(): Primary = primaries.callRecursive(Unit)
+
+    private suspend fun DeepRecursiveScope<*, *>.logical(): FilterExpression {
         val operands = mutableListOf(conjunction())
         while (acceptOperator("||")) operands += conjunction()
         return operands.singleOrNull() ?: FilterExpression.Or(operands)
     }
 
-    fun primary(): Primary {
+    private suspend fun DeepRecursiveScope<*, *>.primary(): Primary {
         val literal = literals.literal()?.let(Primary::Literal)
-        val query = literal ?: paths.filterQuery()?.let(Primary::Query)
-        return query ?: Primary.Call(functions.call())
+        val query = literal ?: with(paths) { filterQuery() }?.let(Primary::Query)
+        return query ?: Primary.Call(with(functions) { call() })
     }
 
     fun continuesLogically(): Boolean {
@@ -53,38 +61,38 @@ internal class FilterParser(
         return isOperator
     }
 
-    private fun conjunction(): FilterExpression {
+    private suspend fun DeepRecursiveScope<*, *>.conjunction(): FilterExpression {
         val operands = mutableListOf(basic())
         while (acceptOperator("&&")) operands += basic()
         return operands.singleOrNull() ?: FilterExpression.And(operands)
     }
 
-    private fun basic(): FilterExpression {
+    private suspend fun DeepRecursiveScope<*, *>.basic(): FilterExpression {
         if (cursor.accept("!")) return negated()
         return positive()
     }
 
-    private fun positive(): FilterExpression {
+    private suspend fun DeepRecursiveScope<*, *>.positive(): FilterExpression {
         if (cursor.current == '(') return parenthesized()
         return comparisonOrTest(primary())
     }
 
-    private fun negated(): FilterExpression {
+    private suspend fun DeepRecursiveScope<*, *>.negated(): FilterExpression {
         cursor.skipBlanks()
         if (cursor.current == '(') return FilterExpression.Not(parenthesized())
         return FilterExpression.Not(typing.test(primary()))
     }
 
-    private fun parenthesized(): FilterExpression = cursor.nested {
+    private suspend fun DeepRecursiveScope<*, *>.parenthesized(): FilterExpression = cursor.nested {
         cursor.expect("(")
         cursor.skipBlanks()
-        val expression = logical()
+        val expression = nestedLogical()
         cursor.skipBlanks()
         cursor.expect(")")
         expression
     }
 
-    private fun comparisonOrTest(left: Primary): FilterExpression {
+    private suspend fun DeepRecursiveScope<*, *>.comparisonOrTest(left: Primary): FilterExpression {
         val operator = cursor.attempt(::comparisonOperator) ?: return typing.test(left)
         cursor.skipBlanks()
         val right = primary()

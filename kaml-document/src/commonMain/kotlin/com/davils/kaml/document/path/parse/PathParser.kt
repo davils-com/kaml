@@ -29,36 +29,45 @@ internal class PathParser(private val cursor: PathCursor, maximumNumberLength: I
         '\'' to { PathSelector.Name(literals.string('\'')) },
         '"' to { PathSelector.Name(literals.string('"')) },
         '*' to ::wildcard,
-        '?' to ::filter,
     )
+
+    private val querying = DeepRecursiveFunction<Unit, List<PathSegment>> { segments() }
 
     fun wholeQuery(): PathQuery {
         cursor.expect("$")
-        val query = PathQuery(isRelative = false, segments = segments())
+        val query = PathQuery(isRelative = false, segments = querying(Unit))
         if (!cursor.isAtEnd) cursor.fail("unexpected content")
         return query
     }
 
-    fun filterQuery(): PathQuery? {
+    suspend fun DeepRecursiveScope<*, *>.filterQuery(): PathQuery? {
         val isRelative = cursor.accept("@")
         if (!isRelative && !cursor.accept("$")) return null
         return PathQuery(isRelative = isRelative, segments = segments())
     }
 
-    private fun segments(): List<PathSegment> = generateSequence { cursor.attempt(::spacedSegment) }.toList()
+    private suspend fun DeepRecursiveScope<*, *>.segments(): List<PathSegment> {
+        val segments = ArrayList<PathSegment>()
+        var segment = cursor.attempt { spacedSegment() }
+        while (segment != null) {
+            segments.add(segment)
+            segment = cursor.attempt { spacedSegment() }
+        }
+        return segments
+    }
 
-    private fun spacedSegment(): PathSegment? {
+    private suspend fun DeepRecursiveScope<*, *>.spacedSegment(): PathSegment? {
         cursor.skipBlanks()
         if (cursor.accept("..")) return descendant()
         return child()
     }
 
-    private fun child(): PathSegment? {
+    private suspend fun DeepRecursiveScope<*, *>.child(): PathSegment? {
         if (cursor.accept(".")) return PathSegment(listOf(dotted()), isDescendant = false)
         return cursor.current.takeIf { it == '[' }?.let { PathSegment(bracketed(), isDescendant = false) }
     }
 
-    private fun descendant(): PathSegment {
+    private suspend fun DeepRecursiveScope<*, *>.descendant(): PathSegment {
         if (cursor.current == '[') return PathSegment(bracketed(), isDescendant = true)
         return PathSegment(listOf(dotted()), isDescendant = true)
     }
@@ -71,7 +80,7 @@ internal class PathParser(private val cursor: PathCursor, maximumNumberLength: I
         return PathSelector.Name(name)
     }
 
-    private fun bracketed(): List<PathSelector> {
+    private suspend fun DeepRecursiveScope<*, *>.bracketed(): List<PathSelector> {
         cursor.expect("[")
         val selectors = mutableListOf(spacedSelector())
         while (cursor.accept(",")) selectors += spacedSelector()
@@ -79,10 +88,11 @@ internal class PathParser(private val cursor: PathCursor, maximumNumberLength: I
         return selectors
     }
 
-    private fun spacedSelector(): PathSelector {
+    private suspend fun DeepRecursiveScope<*, *>.spacedSelector(): PathSelector {
         cursor.skipBlanks()
-        val read = selectorStarts[cursor.current] ?: ::indexOrSlice
-        val selector = read()
+        val start = cursor.current
+        val filtered = start.takeIf { it == FILTER }?.let { filter() }
+        val selector = filtered ?: (selectorStarts[start] ?: ::indexOrSlice)()
         cursor.skipBlanks()
         return selector
     }
@@ -92,10 +102,10 @@ internal class PathParser(private val cursor: PathCursor, maximumNumberLength: I
         return PathSelector.Wildcard
     }
 
-    private fun filter(): PathSelector = cursor.nested {
+    private suspend fun DeepRecursiveScope<*, *>.filter(): PathSelector = cursor.nested {
         cursor.advance()
         cursor.skipBlanks()
-        PathSelector.Filter(filters.logical())
+        PathSelector.Filter(with(filters) { nestedLogical() })
     }
 
     private fun indexOrSlice(): PathSelector {
@@ -113,5 +123,9 @@ internal class PathParser(private val cursor: PathCursor, maximumNumberLength: I
         cursor.skipBlanks()
         val step = numbers.optional().takeIf { hasStep }
         return PathSelector.Slice(start = start, end = end, step = step)
+    }
+
+    private companion object {
+        const val FILTER: Char = '?'
     }
 }

@@ -52,19 +52,27 @@ internal class PathCursor(private val text: String, private val maximumNesting: 
         offset = to
     }
 
-    fun <T> attempt(read: () -> T?): T? {
+    inline fun <T> attempt(read: () -> T?): T? {
         val start = offset
         val value = read()
         if (value == null) reset(start)
         return value
     }
 
-    fun <T> nested(read: () -> T): T {
+    inline fun <T> nested(read: () -> T): T {
+        enter()
+        val value = read()
+        leave()
+        return value
+    }
+
+    fun enter() {
         nesting++
         if (nesting > maximumNesting) fail("the expression is nested too deeply")
-        val value = read()
+    }
+
+    fun leave() {
         nesting--
-        return value
     }
 
     fun takeWhile(predicate: (Char) -> Boolean): String {

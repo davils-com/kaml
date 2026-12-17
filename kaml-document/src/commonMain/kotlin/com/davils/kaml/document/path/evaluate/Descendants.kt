@@ -16,8 +16,8 @@
 
 package com.davils.kaml.document.path.evaluate
 
-internal class Descendants(private val children: Children) {
-    fun visit(start: PathMatch, visit: (PathMatch) -> Unit) {
+internal class Descendants(val children: Children) {
+    inline fun visit(start: PathMatch, visit: (PathMatch) -> Unit) {
         val pending = ArrayDeque<PathMatch>()
         pending.addLast(start)
         while (pending.isNotEmpty()) {

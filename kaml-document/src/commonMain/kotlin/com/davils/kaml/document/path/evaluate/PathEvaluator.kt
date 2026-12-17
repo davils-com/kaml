@@ -40,35 +40,52 @@ internal class PathEvaluator(private val root: YamlNode, private val limits: Yam
         comparison = JsonComparison(JsonEquality(budget, limits.maximumDepth)),
     )
 
-    fun evaluate(query: PathQuery, current: YamlNode): List<PathMatch> {
-        budget.chargeOrFail()
-        var matches = listOf(PathMatch(null, current.takeIf { query.isRelative } ?: root))
-        query.segments.forEach { segment -> matches = applied(segment, matches) }
-        return matches
+    private val evaluating = DeepRecursiveFunction<Evaluation, List<PathMatch>> { evaluation ->
+        evaluated(evaluation.query, evaluation.current)
     }
+
+    fun evaluate(query: PathQuery, current: YamlNode): List<PathMatch> =
+        evaluating(Evaluation(query = query, current = current))
+
+    suspend fun DeepRecursiveScope<*, *>.nestedEvaluation(query: PathQuery, current: YamlNode): List<PathMatch> =
+        evaluating.callRecursive(Evaluation(query = query, current = current))
 
     fun pointerOf(match: PathMatch): JsonPointer {
         budget.chargeOrFail(match.depth.toLong())
         return match.pointer
     }
 
-    private fun applied(segment: PathSegment, inputs: List<PathMatch>): List<PathMatch> {
+    private suspend fun DeepRecursiveScope<*, *>.evaluated(query: PathQuery, current: YamlNode): List<PathMatch> {
+        budget.chargeOrFail()
+        var matches = listOf(PathMatch(null, current.takeIf { query.isRelative } ?: root))
+        query.segments.forEach { segment -> matches = applied(segment, matches) }
+        return matches
+    }
+
+    private suspend fun DeepRecursiveScope<*, *>.applied(
+        segment: PathSegment,
+        inputs: List<PathMatch>,
+    ): List<PathMatch> {
         val results = Results(limits.maximumQueryResults)
         inputs.forEach { input -> targets(segment, input) { target -> selected(segment, target, results) } }
         return results.all
     }
 
-    private fun targets(segment: PathSegment, input: PathMatch, visit: (PathMatch) -> Unit) {
+    private inline fun targets(segment: PathSegment, input: PathMatch, visit: (PathMatch) -> Unit) {
         if (segment.isDescendant) return descendants.visit(input, visit)
         budget.chargeOrFail()
         visit(input)
     }
 
-    private fun selected(segment: PathSegment, target: PathMatch, results: Results) {
+    private suspend fun DeepRecursiveScope<*, *>.selected(segment: PathSegment, target: PathMatch, results: Results) {
         segment.selectors.forEach { selector -> selectedBy(selector, target, results) }
     }
 
-    private fun selectedBy(selector: PathSelector, match: PathMatch, results: Results) {
+    private suspend fun DeepRecursiveScope<*, *>.selectedBy(
+        selector: PathSelector,
+        match: PathMatch,
+        results: Results,
+    ) {
         when (selector) {
             is PathSelector.Name -> children.named(match, selector.name)?.let(results::add)
             is PathSelector.Wildcard -> children.of(match).forEach(results::add)
@@ -78,9 +95,16 @@ internal class PathEvaluator(private val root: YamlNode, private val limits: Yam
         }
     }
 
-    private fun filtered(selector: PathSelector.Filter, match: PathMatch, results: Results) {
+    private suspend fun DeepRecursiveScope<*, *>.filtered(
+        selector: PathSelector.Filter,
+        match: PathMatch,
+        results: Results,
+    ) {
         children.of(match).forEach { child ->
-            if (filters.test(selector.expression, child.node)) results.add(child)
+            val isSelected = with(filters) { test(selector.expression, child.node) }
+            if (isSelected) results.add(child)
         }
     }
+
+    private class Evaluation(val query: PathQuery, val current: YamlNode)
 }

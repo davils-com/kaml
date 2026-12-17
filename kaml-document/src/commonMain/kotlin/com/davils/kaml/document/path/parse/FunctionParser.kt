@@ -26,14 +26,14 @@ internal class FunctionParser(
     private val filters: FilterParser,
     private val typing: FilterTyping,
 ) {
-    fun call(): FunctionCall {
+    suspend fun DeepRecursiveScope<*, *>.call(): FunctionCall {
         if (cursor.current?.let(NameCharacters::isFunctionFirst) != true) cursor.fail("expected a filter expression")
         val name = cursor.takeWhile(NameCharacters::isFunction)
         val function = PathFunction.named(name) ?: cursor.fail("the function is not known")
         return cursor.nested { called(function) }
     }
 
-    private fun called(function: PathFunction): FunctionCall {
+    private suspend fun DeepRecursiveScope<*, *>.called(function: PathFunction): FunctionCall {
         cursor.expect("(")
         val arguments = function.parameters.mapIndexed { position, type -> spacedArgument(position, type) }
         cursor.skipBlanks()
@@ -41,17 +41,17 @@ internal class FunctionParser(
         return FunctionCall(function, arguments)
     }
 
-    private fun spacedArgument(position: Int, type: ParameterType): FunctionArgument {
+    private suspend fun DeepRecursiveScope<*, *>.spacedArgument(position: Int, type: ParameterType): FunctionArgument {
         cursor.skipBlanks()
         if (position > 0) cursor.expect(",")
         cursor.skipBlanks()
         return argument(type)
     }
 
-    private fun argument(type: ParameterType): FunctionArgument {
+    private suspend fun DeepRecursiveScope<*, *>.argument(type: ParameterType): FunctionArgument {
         val isLogical = cursor.current == '!' || cursor.current == '('
         if (isLogical) cursor.fail(LOGICAL_ARGUMENT)
-        val primary = filters.primary()
+        val primary = with(filters) { nestedPrimary() }
         if (filters.continuesLogically()) cursor.fail(LOGICAL_ARGUMENT)
         return typing.argument(primary, type)
     }
