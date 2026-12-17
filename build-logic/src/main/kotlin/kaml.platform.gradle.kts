@@ -17,11 +17,7 @@
 import com.davils.kreate.platform.NativeTarget
 import com.davils.kreate.platform.WebEnvironment
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
-import org.jetbrains.kotlin.konan.target.KonanTarget
 
 plugins {
     id("kaml.base")
@@ -58,16 +54,3 @@ kreate {
     }
 }
 
-// A node at YamlLimits.HARD_DEPTH takes about 2 MB of stack in the debug test binary of Kotlin/Native, which runs
-// its tests on the main thread. Linux and macOS give that thread 8 MB, a Windows executable reserves less, so the
-// test binary of mingwX64 reserves the same 8 MB.
-val windowsTestStack: String = "-Wl,--stack,${8 * 1024 * 1024}"
-
-plugins.withId("org.jetbrains.kotlin.multiplatform") {
-    extensions.configure<KotlinMultiplatformExtension> {
-        targets.withType<KotlinNativeTarget>().configureEach {
-            if (konanTarget != KonanTarget.MINGW_X64) return@configureEach
-            binaries.withType<TestExecutable>().configureEach { linkerOpts(windowsTestStack) }
-        }
-    }
-}
