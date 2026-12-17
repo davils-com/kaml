@@ -20,26 +20,24 @@ import com.davils.kaml.core.model.YamlTag
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.document.internal.OrderedGroups
 import com.davils.kaml.document.patch.JsonPatchOperation
-import com.davils.kaml.document.pointer.JsonPointer
 
 internal object MappingDiff {
-    fun between(
-        diff: GraphDiff,
-        source: YamlNode,
-        target: YamlNode,
-        pointer: JsonPointer,
-        isHashTrusted: Boolean,
-    ): Boolean {
-        val before = membersOf(source)
-        val after = membersOf(target)
+    suspend fun DeepRecursiveScope<Comparison, Unit>.between(diff: GraphDiff, comparison: Comparison): Boolean {
+        val before = membersOf(comparison.source)
+        val after = membersOf(comparison.target)
         if (before == null || after == null) return false
+        val pointer = comparison.pointer
         val removed = before.keys.filter { key -> key !in after }
         removed.forEach { key -> diff.add(JsonPatchOperation.Remove(pointer.child(key))) }
-        before.forEach { key, values ->
+        before.keys.forEachIndexed { at, key ->
             after[key]?.let { changed ->
-                val child = pointer.child(key)
-                val next = changed.first()
-                diff.between(source = values.first(), target = next, pointer = child, isHashTrusted = isHashTrusted)
+                val child = Comparison(
+                    source = before.values[at].first(),
+                    target = changed.first(),
+                    pointer = pointer.child(key),
+                    isHashTrusted = comparison.isHashTrusted,
+                )
+                callRecursive(child)
             }
         }
         after.forEach { key, values ->

@@ -31,12 +31,18 @@ internal class GraphDiff(private val limits: YamlLimits) {
     private val budget = WorkBudget(limits.maximumNodes, "maximumNodes")
     private val found = ArrayList<JsonPatchOperation>()
 
+    private val comparing = DeepRecursiveFunction<Comparison, Unit> { comparison -> between(comparison) }
+
     fun operations(source: YamlNode, target: YamlNode): List<JsonPatchOperation> {
-        between(source = source, target = target, pointer = JsonPointer.ROOT, isHashTrusted = true)
+        comparing(Comparison(source = source, target = target, pointer = JsonPointer.ROOT, isHashTrusted = true))
         return found
     }
 
-    fun between(source: YamlNode, target: YamlNode, pointer: JsonPointer, isHashTrusted: Boolean) {
+    private suspend fun DeepRecursiveScope<Comparison, Unit>.between(comparison: Comparison) {
+        val source = comparison.source
+        val target = comparison.target
+        val pointer = comparison.pointer
+        val isHashTrusted = comparison.isHashTrusted
         budget.chargeOrFail()
         if (pointer.tokens.size > limits.maximumDepth) throw YamlDocumentLimitException("maximumDepth")
         val isHashEqual = isHashTrusted && source.hashCode() == target.hashCode()
@@ -44,34 +50,25 @@ internal class GraphDiff(private val limits: YamlLimits) {
         val isEqual = source === target || isProvenEqual
         if (isEqual) return
         val isSameTag = source.tag == target.tag
-        val below = Step(pointer = pointer, isHashTrusted = isHashTrusted && !isHashEqual)
-        val isNested = isSameTag && isNestedBetween(source, target, below)
+        val below = Comparison(
+            source = source,
+            target = target,
+            pointer = pointer,
+            isHashTrusted = isHashTrusted && !isHashEqual,
+        )
+        val isNested = isSameTag && isNestedBetween(below)
         val isReplaced = !isNested && (isHashTrusted || source != target)
         if (isReplaced) add(JsonPatchOperation.Replace(pointer, target))
     }
 
-    private fun isNestedBetween(source: YamlNode, target: YamlNode, step: Step): Boolean {
-        val isMapping = MappingDiff.between(
-            diff = this,
-            source = source,
-            target = target,
-            pointer = step.pointer,
-            isHashTrusted = step.isHashTrusted,
-        )
+    private suspend fun DeepRecursiveScope<Comparison, Unit>.isNestedBetween(comparison: Comparison): Boolean {
+        val isMapping = with(MappingDiff) { between(diff = this@GraphDiff, comparison = comparison) }
         if (isMapping) return true
-        return SequenceDiff.between(
-            diff = this,
-            source = source,
-            target = target,
-            pointer = step.pointer,
-            isHashTrusted = step.isHashTrusted,
-        )
+        return with(SequenceDiff) { between(diff = this@GraphDiff, comparison = comparison) }
     }
 
     fun add(operation: JsonPatchOperation) {
         if (found.size >= limits.maximumPatchOperations) throw YamlDocumentLimitException("maximumPatchOperations")
         found.add(operation)
     }
-
-    private data class Step(val pointer: JsonPointer, val isHashTrusted: Boolean)
 }

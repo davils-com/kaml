@@ -18,29 +18,24 @@ package com.davils.kaml.document.diff
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.document.patch.JsonPatchOperation
-import com.davils.kaml.document.pointer.JsonPointer
 
 internal object SequenceDiff {
     private const val END: String = "-"
 
-    fun between(
-        diff: GraphDiff,
-        source: YamlNode,
-        target: YamlNode,
-        pointer: JsonPointer,
-        isHashTrusted: Boolean,
-    ): Boolean {
-        val before = (source as? YamlNode.Sequence)?.items
-        val after = (target as? YamlNode.Sequence)?.items
+    suspend fun DeepRecursiveScope<Comparison, Unit>.between(diff: GraphDiff, comparison: Comparison): Boolean {
+        val before = (comparison.source as? YamlNode.Sequence)?.items
+        val after = (comparison.target as? YamlNode.Sequence)?.items
         if (before == null || after == null) return false
+        val pointer = comparison.pointer
         val common = minOf(a = before.size, b = after.size)
         for (index in 0 until common) {
-            diff.between(
+            val child = Comparison(
                 source = before[index],
                 target = after[index],
                 pointer = pointer.child(index),
-                isHashTrusted = isHashTrusted,
+                isHashTrusted = comparison.isHashTrusted,
             )
+            callRecursive(child)
         }
         for (index in before.size - 1 downTo common) diff.add(JsonPatchOperation.Remove(pointer.child(index)))
         for (index in common until after.size) diff.add(JsonPatchOperation.Add(pointer.child(END), after[index]))
