@@ -50,7 +50,10 @@ import kotlinx.serialization.modules.SerializersModule
  * a serializer the application registered, see [YamlPolymorphism]. Encoding refuses a value nested deeper than
  * `maximumDepth` or made of more than `maximumNodes` nodes with a [kotlinx.serialization.SerializationException], so
  * what it writes reads back within the same limits. Encoding and decoding recurse through the serializers once per
- * level of nesting, which `maximumDepth` bounds, up to [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH].
+ * level of nesting, which `maximumDepth` bounds, up to [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH]. That
+ * recursion runs on the call stack of the calling thread: on Kotlin/Native a value of a recursive type at the default
+ * `maximumDepth` of 256 fits the 512 KiB of a worker thread of `Dispatchers.Default` on macOS, and a caller that raises
+ * `maximumDepth` for such a type runs the format on a thread with a larger stack.
  *
  * Numbers are checked against the type they decode to: an integer outside the range of a `Byte`, `Short`, `Int` or
  * `Long`, or a number too large for a `Float` or `Double`, is reported as [YamlDiagnosticCode.NumberOutOfRange]. An
