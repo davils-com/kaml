@@ -32,9 +32,9 @@ check:
       - "kaml-serialization/build/libs/*.jar"
 
 policy:
-  # Line breaks and the default charset differ on Windows, and kaml reads and writes text, so develop, main and a tag
-  # run there too. develop also runs on macOS, the only host whose tests reach the macosArm64 target. kotlin-workflow
-  # makes it an optional runner there, which runs only the tests of its own platform and holds nothing up.
+  # Line breaks and the default charset differ on Windows, and kaml reads and writes text, and only macOS reaches the
+  # tests of the macosArm64 target, so develop, main and a tag run on Linux, Windows and macOS. On develop
+  # kotlin-workflow makes macOS an optional runner, which runs only the tests of its own platform and holds nothing up.
   push-develop:
     stages: [check, snapshot]
     os: [ubuntu-latest, windows-latest, macos-latest]
@@ -42,12 +42,12 @@ policy:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
 
 security:
   gradle:
