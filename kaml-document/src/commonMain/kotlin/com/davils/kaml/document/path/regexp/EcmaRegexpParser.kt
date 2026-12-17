@@ -24,7 +24,6 @@ internal class EcmaRegexpParser(pattern: String, private val maximumDepth: Int, 
     private var depth = 0
 
     private val atoms: Map<Int, () -> RegexpNode> = mapOf(
-        '('.code to ::group,
         '.'.code to { RegexpNode.Chars(EcmaCharSets.ANY_BUT_LINE_TERMINATOR) },
         '\\'.code to { RegexpNode.Chars(escapes.atomEscape()) },
         '['.code to { RegexpNode.Chars(charClass()) },
@@ -46,19 +45,21 @@ internal class EcmaRegexpParser(pattern: String, private val maximumDepth: Int, 
 
     val isTooLarge: Boolean get() = cursor.isTooLarge
 
+    private val parsing = DeepRecursiveFunction<Unit, RegexpNode> { alternation() }
+
     fun parse(): RegexpNode? {
-        val node = alternation()
+        val node = parsing(Unit)
         cursor.require(cursor.isAtEnd)
         return node.takeIf { cursor.isValid && cursor.isSupported && !cursor.isTooLarge }
     }
 
-    private fun alternation(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.alternation(): RegexpNode {
         val branches = arrayListOf(branch())
         while (cursor.isValid && cursor.accept('|')) branches.add(branch())
         return branches.singleOrNull() ?: RegexpNode.Alternation(branches)
     }
 
-    private fun branch(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.branch(): RegexpNode {
         val items = ArrayList<RegexpNode>()
         while (cursor.isValid && !isBranchEnd()) items.add(term())
         return items.singleOrNull() ?: RegexpNode.Sequence(items)
@@ -66,7 +67,7 @@ internal class EcmaRegexpParser(pattern: String, private val maximumDepth: Int, 
 
     private fun isBranchEnd(): Boolean = cursor.isAtEnd || cursor.peek() == '|'.code || cursor.peek() == ')'.code
 
-    private fun term(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.term(): RegexpNode {
         val assertion = assertion() ?: return quantified(atom())
         cursor.require(!isQuantifier())
         return RegexpNode.Assertion(assertion)
@@ -92,11 +93,11 @@ internal class EcmaRegexpParser(pattern: String, private val maximumDepth: Int, 
 
     private fun isQuantifier(): Boolean = cursor.peek() in QUANTIFIERS
 
-    private fun atom(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.atom(): RegexpNode {
         val codePoint = cursor.next()
         cursor.require(codePoint !in forbiddenAtoms && EcmaCharSets.isScalarValue(codePoint))
-        val handler = atoms[codePoint] ?: return RegexpNode.Chars(CharSet.Single(codePoint))
-        return handler()
+        if (codePoint == '('.code) return group()
+        return atoms[codePoint]?.invoke() ?: RegexpNode.Chars(CharSet.Single(codePoint))
     }
 
     private fun quantified(atom: RegexpNode): RegexpNode {
@@ -142,11 +143,11 @@ internal class EcmaRegexpParser(pattern: String, private val maximumDepth: Int, 
         return value
     }
 
-    private fun group(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.group(): RegexpNode {
         depth++
         if (depth > maximumDepth) refuseDepth()
         val isLookaround = cursor.peek() == '?'.code && groupPrefix()
-        val node = alternation()
+        val node = callRecursive(Unit)
         cursor.expect(')')
         depth--
         if (isLookaround) cursor.require(!isQuantifier())

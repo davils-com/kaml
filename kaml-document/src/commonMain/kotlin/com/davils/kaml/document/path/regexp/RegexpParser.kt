@@ -23,18 +23,20 @@ internal class RegexpParser(pattern: String, private val maximumDepth: Int, priv
     private val charSets = CharSetParser(cursor)
     private var depth = 0
 
+    private val parsing = DeepRecursiveFunction<Unit, RegexpNode> { alternation() }
+
     fun parse(): RegexpNode? {
-        val node = alternation()
+        val node = parsing(Unit)
         return node.takeIf { cursor.isValid && cursor.isAtEnd }
     }
 
-    private fun alternation(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.alternation(): RegexpNode {
         val branches = arrayListOf(branch())
         while (cursor.isValid && cursor.accept('|')) branches.add(branch())
         return branches.singleOrNull() ?: RegexpNode.Alternation(branches)
     }
 
-    private fun branch(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.branch(): RegexpNode {
         val items = ArrayList<RegexpNode>()
         while (cursor.isValid && !isBranchEnd()) items.add(piece())
         return items.singleOrNull() ?: RegexpNode.Sequence(items)
@@ -42,7 +44,7 @@ internal class RegexpParser(pattern: String, private val maximumDepth: Int, priv
 
     private fun isBranchEnd(): Boolean = cursor.isAtEnd || cursor.peek() == '|'.code || cursor.peek() == ')'.code
 
-    private fun piece(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.piece(): RegexpNode {
         val atom = atom()
         if (cursor.accept('*')) return RegexpNode.Repeat(atom, least = 0, most = null)
         return quantified(atom)
@@ -81,17 +83,17 @@ internal class RegexpParser(pattern: String, private val maximumDepth: Int, priv
         return value
     }
 
-    private fun atom(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.atom(): RegexpNode {
         cursor.require(!cursor.isAtEnd)
         val codePoint = cursor.next()
         if (codePoint == '('.code) return group()
         return RegexpNode.Chars(charSets.charSetOf(codePoint))
     }
 
-    private fun group(): RegexpNode {
+    private suspend fun DeepRecursiveScope<Unit, RegexpNode>.group(): RegexpNode {
         depth++
         cursor.require(depth <= maximumDepth)
-        val node = alternation()
+        val node = callRecursive(Unit)
         cursor.expect(')')
         depth--
         return node
