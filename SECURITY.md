@@ -76,10 +76,12 @@ The following are **not** vulnerabilities in kaml:
   report those to the respective project,
 - an application that raises the limits of `YamlLimits` to their hard upper bounds and then runs out of memory
   within them,
-- on Kotlin/Native, a stack overflow of a thread with less than 2 MiB of stack while `kaml-serialization` encodes or
-  decodes a value nested deeper than the default `maximumDepth` of 256. At `YamlLimits.HARD_DEPTH` an optimised
-  binary needs between 1 and 2 MiB, more than a Windows executable reserves for its main thread by default; an
-  application that raises `maximumDepth` there runs kaml on a thread with a larger stack or keeps the default,
+- on Kotlin/Native, a stack overflow while `kaml-serialization` encodes or decodes a value of a recursive
+  serializable type, such as a class that holds a list of itself, nested deeper than the default `maximumDepth` of
+  256. Every level runs through the serializer kotlinx.serialization generated for the type, which kaml cannot move
+  off the call stack; at the default depth the codec fits the 512 KiB of a worker thread of `Dispatchers.Default` on
+  macOS. An application that raises `maximumDepth` for such a type runs the codec on a thread with a larger stack.
+  Every other walk of kaml keeps its state on the heap and handles a value within the hard limits on any thread,
 - an application that does not mark a path as sensitive, or logs a value it read,
 - the behaviour of another YAML parser on YAML that kaml emitted correctly.
 

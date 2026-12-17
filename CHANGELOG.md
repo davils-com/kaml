@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1 - 2026-12-17
+
+### Fixed
+
+- **Deep values no longer overflow the stack of a thread on Kotlin/Native** (#6). The walks over trees whose depth
+  grows with the input keep their state on the heap through `DeepRecursiveFunction`, so a value within the hard limits
+  is handled on every thread of every target, a worker of `Dispatchers.Default` with 512 KiB of stack included: the
+  representer and the block and flow writers of the emitter of `kaml-core`; `toJsonElement` and `toYamlNode` of
+  `kaml-serialization`; the layered merge, the diff, the redaction of a graph, JSON Merge Patch on a graph and on a
+  syntax tree, the parser and the evaluator of JSONPath and the parsers and the compiler of I-Regexp and ECMAScript
+  patterns of `kaml-document`; the reading of the typed model, the index, the evaluator and the canonical form behind
+  `uniqueItems` of `kaml-schema`. Tests run each of these walks at its hard limit on a worker thread, and the test
+  binary of `mingwX64` keeps the default stack of Windows again. What stays on the call stack is the encoding and
+  decoding of a recursive serializable type by `kaml-serialization`, which runs through the serializers of
+  kotlinx.serialization once per level; at the default `maximumDepth` of 256 it fits a worker thread of 512 KiB, and
+  SECURITY.md names what a deeper value needs. The API is the one of 1.2.0.
+
 ## 1.2.0 - 2026-12-11
 
 ### Added
