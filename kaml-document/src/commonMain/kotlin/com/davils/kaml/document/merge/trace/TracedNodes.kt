@@ -25,13 +25,16 @@ import com.davils.kaml.document.patch.graph.GraphNodes
 import com.davils.kaml.document.pointer.JsonPointer
 
 internal class TracedNodes(private val count: NodeCount) {
+    private val origins = ArrayList<Pair<JsonPointer, String>>()
+
+    private val building = DeepRecursiveFunction<Placed, YamlNode> { placed -> built(placed.traced, placed.pointer) }
+
     fun merged(traced: Traced): YamlMerged {
-        val origins = ArrayList<Pair<JsonPointer, String>>()
-        val node = built(traced, JsonPointer.ROOT, origins)
+        val node = building(Placed(traced = traced, pointer = JsonPointer.ROOT))
         return YamlMerged(node, OriginMap(origins))
     }
 
-    private fun built(traced: Traced, pointer: JsonPointer, origins: MutableList<Pair<JsonPointer, String>>): YamlNode {
+    private suspend fun DeepRecursiveScope<Placed, YamlNode>.built(traced: Traced, pointer: JsonPointer): YamlNode {
         count.checkDepth(pointer.tokens.size)
         origins.add(pointer to traced.origin)
         return when (traced) {
@@ -41,16 +44,20 @@ internal class TracedNodes(private val count: NodeCount) {
                 traced.template,
                 traced.entries.map { [key, value] ->
                     val child = pointer.child(Members.tokenOf(key))
-                    YamlEntry(key = key, value = built(value, child, origins))
+                    YamlEntry(key = key, value = callRecursive(Placed(traced = value, pointer = child)))
                 },
                 traced.template.anchor,
             )
 
             is Traced.Items -> GraphNodes.withItems(
                 traced.template,
-                traced.all.mapIndexed { index, item -> built(item, pointer.child(index), origins) },
+                traced.all.mapIndexed { index, item ->
+                    callRecursive(Placed(traced = item, pointer = pointer.child(index)))
+                },
                 traced.template.anchor,
             )
         }
     }
+
+    private class Placed(val traced: Traced, val pointer: JsonPointer)
 }

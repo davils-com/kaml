@@ -31,18 +31,27 @@ internal class KeyedItems(
     private val markers: DeletionMarkers,
     private val budget: WorkBudget,
 ) {
-    fun merged(base: Traced.Items, sequence: YamlNode.Sequence, items: Overlay, key: String): Traced {
+    suspend fun DeepRecursiveScope<OverlayMerge, Traced>.merged(
+        base: Traced.Items,
+        sequence: YamlNode.Sequence,
+        items: Overlay,
+        key: String,
+    ): Traced {
         val slots = base.slots.takeIf { base.key == key } ?: KeyedSlots(base.all, budget, keyOf = { keyOf(it, key) })
         sequence.items.forEach { item -> withItem(slots, items.with(item), key) }
         return Traced.Items(template = base.template, slots = slots, key = key, origin = items.layer)
     }
 
-    private fun withItem(slots: KeyedSlots<Traced>, overlay: Overlay, key: String) {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.withItem(
+        slots: KeyedSlots<Traced>,
+        overlay: Overlay,
+        key: String,
+    ) {
         val identity = overlay.node[key].string()
         val position = identity?.let(slots::positionOf)
         if (markers.isDeletion(overlay.node)) return slots.remove(position)
         val existing = position?.let(slots::at) ?: return slots.append(whole(overlay))
-        slots.replace(position, layers.merged(existing, overlay))
+        slots.replace(position, callRecursive(OverlayMerge(base = existing, overlay = overlay)))
     }
 
     private fun whole(overlay: Overlay): Traced = layers.whole(overlay.node, overlay.layer, overlay.pattern.tokens.size)

@@ -40,17 +40,19 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
     private val markers = DeletionMarkers(options.deletion, count)
     private val keyed = KeyedItems(this, markers, budget)
 
+    private val merging = DeepRecursiveFunction<OverlayMerge, Traced> { merge -> overlaid(merge.base, merge.overlay) }
+
     fun merged(layers: List<YamlLayer>): YamlMerged {
         val first = layers.first()
         val initial: Traced = whole(first.node, first.name, 0)
         val overlays = layers.drop(1)
         val traced = overlays.fold(initial) { base, layer ->
-            merged(base, Overlay(layer.node, layer.name, JsonPointer.ROOT))
+            merging(OverlayMerge(base = base, overlay = Overlay(layer.node, layer.name, JsonPointer.ROOT)))
         }
         return TracedNodes(count).merged(traced)
     }
 
-    fun merged(base: Traced, overlay: Overlay): Traced {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.overlaid(base: Traced, overlay: Overlay): Traced {
         count.checkDepth(overlay.pattern.tokens.size)
         return when (val node = overlay.node) {
             is YamlNode.Scalar -> whole(node, overlay.layer, overlay.pattern.tokens.size)
@@ -61,7 +63,11 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
 
     fun whole(node: YamlNode, layer: String, depth: Int): Traced = Traced.Whole(markers.stripped(node, depth), layer)
 
-    private fun mergedMapping(base: Traced, mapping: YamlNode.Mapping, overlay: Overlay): Traced {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.mergedMapping(
+        base: Traced,
+        mapping: YamlNode.Mapping,
+        overlay: Overlay,
+    ): Traced {
         val [template, slots] = membersOf(base) ?: return whole(mapping, overlay.layer, overlay.pattern.tokens.size)
         mapping.entries.forEach { entry -> withEntry(slots, entry, overlay) }
         return Traced.Members(template, slots, overlay.layer)
@@ -84,7 +90,11 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
         return Traced.Members(mapping, slots, origin)
     }
 
-    private fun mergedSequence(base: Traced, sequence: YamlNode.Sequence, overlay: Overlay): Traced {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.mergedSequence(
+        base: Traced,
+        sequence: YamlNode.Sequence,
+        overlay: Overlay,
+    ): Traced {
         val items = itemsOf(base) ?: return whole(sequence, overlay.layer, overlay.pattern.tokens.size)
         return mergedItems(items, sequence, overlay)
     }
@@ -101,7 +111,11 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
         return Traced.Items(template = sequence, slots = slots, key = null, origin = origin)
     }
 
-    private fun withEntry(slots: KeyedSlots<TracedEntry>, entry: YamlEntry, overlay: Overlay) {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.withEntry(
+        slots: KeyedSlots<TracedEntry>,
+        entry: YamlEntry,
+        overlay: Overlay,
+    ) {
         val token = Members.tokenOf(entry.key)
         val position = slots.positionOf(token, entry.key)
         if (markers.isDeletion(entry.value)) return slots.remove(position)
@@ -112,24 +126,32 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
         slots.replace(position, replacement)
     }
 
-    private fun mergedOrWhole(existing: Traced?, overlay: Overlay): Traced {
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.mergedOrWhole(
+        existing: Traced?,
+        overlay: Overlay,
+    ): Traced {
         if (existing == null) return whole(overlay.node, overlay.layer, overlay.pattern.tokens.size)
-        return merged(existing, overlay)
+        return callRecursive(OverlayMerge(base = existing, overlay = overlay))
     }
 
-    private fun mergedItems(base: Traced.Items, sequence: YamlNode.Sequence, overlay: Overlay): Traced =
-        when (val merge = options.sequenceMergeAt(overlay.pattern)) {
-            YamlSequenceMerge.Replace -> whole(sequence, overlay.layer, overlay.pattern.tokens.size)
+    private suspend fun DeepRecursiveScope<OverlayMerge, Traced>.mergedItems(
+        base: Traced.Items,
+        sequence: YamlNode.Sequence,
+        overlay: Overlay,
+    ): Traced = when (val merge = options.sequenceMergeAt(overlay.pattern)) {
+        YamlSequenceMerge.Replace -> whole(sequence, overlay.layer, overlay.pattern.tokens.size)
 
-            YamlSequenceMerge.Append -> appendedTo(base, sequence, overlay)
+        YamlSequenceMerge.Append -> appendedTo(base, sequence, overlay)
 
-            is YamlSequenceMerge.ByKey -> keyed.merged(
+        is YamlSequenceMerge.ByKey -> with(keyed) {
+            merged(
                 base = base,
                 sequence = sequence,
                 items = overlay.child(sequence, ANY),
                 key = merge.key,
             )
         }
+    }
 
     private fun appendedTo(base: Traced.Items, sequence: YamlNode.Sequence, overlay: Overlay): Traced {
         appended(sequence, overlay).forEach(base.slots::append)

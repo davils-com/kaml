@@ -26,6 +26,8 @@ import com.davils.kaml.document.patch.graph.GraphNodes
 private const val DELETE: String = "!delete"
 
 internal class DeletionMarkers(private val deletion: YamlDeletion, private val count: NodeCount) {
+    private val stripping = DeepRecursiveFunction<YamlNode, YamlNode> { node -> strippedCounted(node) }
+
     fun isDeletion(node: YamlNode): Boolean = when (deletion) {
         YamlDeletion.None -> false
         YamlDeletion.Tag -> node.tag.uri == DELETE
@@ -34,22 +36,26 @@ internal class DeletionMarkers(private val deletion: YamlDeletion, private val c
 
     fun stripped(node: YamlNode, depth: Int): YamlNode {
         count.charge(node, depth)
-        return strippedCounted(node)
+        return stripping(node)
     }
 
-    private fun strippedCounted(node: YamlNode): YamlNode = when (node) {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.strippedCounted(node: YamlNode): YamlNode = when (node) {
         is YamlNode.Scalar -> node
         is YamlNode.Sequence -> GraphNodes.withItems(node, strippedItems(node), node.anchor)
         is YamlNode.Mapping -> GraphNodes.withEntries(node, strippedEntries(node), node.anchor)
     }
 
-    private fun strippedItems(sequence: YamlNode.Sequence): List<YamlNode> {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.strippedItems(
+        sequence: YamlNode.Sequence,
+    ): List<YamlNode> {
         val kept = sequence.items.filterNot(::isDeletion)
-        return kept.map(::strippedCounted)
+        return kept.map { item -> callRecursive(item) }
     }
 
-    private fun strippedEntries(mapping: YamlNode.Mapping): List<YamlEntry> {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.strippedEntries(
+        mapping: YamlNode.Mapping,
+    ): List<YamlEntry> {
         val kept = mapping.entries.filterNot { entry -> isDeletion(entry.value) }
-        return kept.map { entry -> YamlEntry(key = entry.key, value = strippedCounted(entry.value)) }
+        return kept.map { entry -> YamlEntry(key = entry.key, value = callRecursive(entry.value)) }
     }
 }
