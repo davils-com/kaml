@@ -16,11 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `kaml-serialization`; the layered merge, the diff, the redaction of a graph, JSON Merge Patch on a graph and on a
   syntax tree, the parser and the evaluator of JSONPath and the parsers and the compiler of I-Regexp and ECMAScript
   patterns of `kaml-document`; the reading of the typed model, the index, the evaluator and the canonical form behind
-  `uniqueItems` of `kaml-schema`. Tests run each of these walks at its hard limit on a worker thread, and the test
-  binary of `mingwX64` keeps the default stack of Windows again. What stays on the call stack is the encoding and
-  decoding of a recursive serializable type by `kaml-serialization`, which runs through the serializers of
-  kotlinx.serialization once per level; at the default `maximumDepth` of 256 it fits a worker thread of 512 KiB, and
-  SECURITY.md names what a deeper value needs. The API is the one of 1.2.0.
+  `uniqueItems` of `kaml-schema`. Tests run each of these walks at its hard limit on a worker thread. What stays on
+  the call stack is the encoding and decoding of a recursive serializable type by `kaml-serialization`, which runs
+  through the serializers of kotlinx.serialization once per level; at the default `maximumDepth` of 256 it fits a
+  worker thread of 512 KiB, and SECURITY.md names what a deeper value needs. The test of such a type at the hard limit
+  needs about 2 MiB, so the test binary of `mingwX64` still reserves the 8 MiB that Linux and macOS give their main
+  thread. The API is the one of 1.2.0.
 
 ## 1.2.0 - 2026-12-11
 

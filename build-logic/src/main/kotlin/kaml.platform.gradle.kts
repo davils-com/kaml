@@ -17,7 +17,11 @@
 import com.davils.kreate.platform.NativeTarget
 import com.davils.kreate.platform.WebEnvironment
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.konan.target.KonanTarget
 
 plugins {
     id("kaml.base")
@@ -54,3 +58,13 @@ kreate {
     }
 }
 
+val mainThreadStackOfLinuxAndMacos: String = "-Wl,--stack,${8 * 1024 * 1024}"
+
+plugins.withId("org.jetbrains.kotlin.multiplatform") {
+    extensions.configure<KotlinMultiplatformExtension> {
+        targets.withType<KotlinNativeTarget>().configureEach {
+            if (konanTarget != KonanTarget.MINGW_X64) return@configureEach
+            binaries.withType<TestExecutable>().configureEach { linkerOpts(mainThreadStackOfLinuxAndMacos) }
+        }
+    }
+}
