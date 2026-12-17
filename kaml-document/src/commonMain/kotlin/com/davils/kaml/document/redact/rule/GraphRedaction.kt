@@ -34,17 +34,29 @@ internal class GraphRedaction(private val rules: RedactionRules) {
     private val ordinalOf = identityOrdinals()
     private val rewritten = HashMap<Int, YamlNode>()
 
-    fun redacted(root: YamlNode): YamlNode {
-        val targets = Targets(rules, budget, ordinalOf).of(root)
-        return rewrittenOf(root, targets, 0)
+    private val rewriting = DeepRecursiveFunction<Rewrite, YamlNode> { rewrite ->
+        rewrittenOf(rewrite.node, rewrite.targets, rewrite.depth)
     }
 
-    private fun rewrittenOf(node: YamlNode, targets: NodeSet, depth: Int): YamlNode {
+    fun redacted(root: YamlNode): YamlNode {
+        val targets = Targets(rules, budget, ordinalOf).of(root)
+        return rewriting(Rewrite(node = root, targets = targets, depth = 0))
+    }
+
+    private suspend fun DeepRecursiveScope<Rewrite, YamlNode>.rewrittenOf(
+        node: YamlNode,
+        targets: NodeSet,
+        depth: Int,
+    ): YamlNode {
         if (node in targets) return yamlScalar(rules.replacement)
         return rewritten.getOrPut(ordinalOf(node)) { changed(node, targets, depth) }
     }
 
-    private fun changed(node: YamlNode, targets: NodeSet, depth: Int): YamlNode {
+    private suspend fun DeepRecursiveScope<Rewrite, YamlNode>.changed(
+        node: YamlNode,
+        targets: NodeSet,
+        depth: Int,
+    ): YamlNode {
         budget.chargeOrFail()
         if (depth > rules.limits.maximumDepth) throw YamlDocumentLimitException("maximumDepth")
         return when (node) {
@@ -54,15 +66,24 @@ internal class GraphRedaction(private val rules: RedactionRules) {
         }
     }
 
-    private fun sequence(node: YamlNode.Sequence, targets: NodeSet, depth: Int): YamlNode {
-        val items = node.items.map { item -> rewrittenOf(item, targets, depth) }
+    private suspend fun DeepRecursiveScope<Rewrite, YamlNode>.sequence(
+        node: YamlNode.Sequence,
+        targets: NodeSet,
+        depth: Int,
+    ): YamlNode {
+        val items = node.items.map { item -> callRecursive(Rewrite(node = item, targets = targets, depth = depth)) }
         val isSame = items.indices.all { index -> items[index] === node.items[index] }
         return node.takeIf { isSame } ?: GraphNodes.withItems(node, items, node.anchor)
     }
 
-    private fun mapping(node: YamlNode.Mapping, targets: NodeSet, depth: Int): YamlNode {
+    private suspend fun DeepRecursiveScope<Rewrite, YamlNode>.mapping(
+        node: YamlNode.Mapping,
+        targets: NodeSet,
+        depth: Int,
+    ): YamlNode {
         val entries = node.entries.map { entry ->
-            YamlEntry(key = keyOf(entry.key, targets, depth), value = rewrittenOf(entry.value, targets, depth))
+            val key = keyOf(entry.key, targets, depth)
+            YamlEntry(key = key, value = callRecursive(Rewrite(node = entry.value, targets = targets, depth = depth)))
         }
         val isSame = entries.indices.all { index ->
             entries[index].key === node.entries[index].key && entries[index].value === node.entries[index].value
@@ -70,8 +91,12 @@ internal class GraphRedaction(private val rules: RedactionRules) {
         return node.takeIf { isSame } ?: unique(node, entries)
     }
 
-    private fun keyOf(key: YamlNode, targets: NodeSet, depth: Int): YamlNode {
-        if (key !is YamlNode.Scalar) return rewrittenOf(key, targets, depth)
+    private suspend fun DeepRecursiveScope<Rewrite, YamlNode>.keyOf(
+        key: YamlNode,
+        targets: NodeSet,
+        depth: Int,
+    ): YamlNode {
+        if (key !is YamlNode.Scalar) return callRecursive(Rewrite(node = key, targets = targets, depth = depth))
         return yamlScalar(rules.replacement).takeIf { key in targets } ?: key
     }
 
@@ -86,4 +111,6 @@ internal class GraphRedaction(private val rules: RedactionRules) {
         if (redacted == node.value) return node
         return yamlScalar(redacted)
     }
+
+    private class Rewrite(val node: YamlNode, val targets: NodeSet, val depth: Int)
 }
