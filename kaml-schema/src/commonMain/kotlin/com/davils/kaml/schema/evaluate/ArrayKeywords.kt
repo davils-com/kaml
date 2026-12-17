@@ -24,12 +24,12 @@ import com.davils.kaml.schema.instance.Decimal
 internal class ArrayKeywords(private val evaluator: Evaluator) {
     private val verdicts = Verdicts(evaluator)
 
-    fun evaluate(frame: Frame, hasValidation: Boolean): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame, hasValidation: Boolean): Outcome {
         val array = frame.instance as? YamlNode.Sequence ?: return Outcome.Valid
         return evaluator.joined(listOf(items(frame, array), contains(frame, array, hasValidation)))
     }
 
-    private fun items(frame: Frame, array: YamlNode.Sequence): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.items(frame: Frame, array: YamlNode.Sequence): Outcome {
         val isLatest = frame.scope.dialect == JsonSchemaDialect.Draft202012
         val prefixKeyword = PREFIX_ITEMS.takeIf { isLatest } ?: ITEMS
         val prefix = frame.keyword(prefixKeyword) as? YamlNode.Sequence
@@ -41,19 +41,21 @@ internal class ArrayKeywords(private val evaluator: Evaluator) {
         return evaluator.joined(listOf(prefixed, evaluated(frame, array, rest) { listOf(restKeyword) }))
     }
 
-    private fun evaluated(
+    private suspend fun DeepRecursiveScope<*, *>.evaluated(
         frame: Frame,
         array: YamlNode.Sequence,
         indices: IntRange,
         tokens: (Int) -> List<String>,
     ): Outcome {
         val outcomes = indices.map { index ->
-            val outcome = evaluator.child(
-                frame = frame,
-                schemaTokens = tokens(index),
-                instance = array.items[index],
-                instanceToken = index.toString(),
-            )
+            val outcome = with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = tokens(index),
+                    instance = array.items[index],
+                    instanceToken = index.toString(),
+                )
+            }
             outcome.withoutAnnotations()
         }
         return evaluator.joined(
@@ -61,15 +63,21 @@ internal class ArrayKeywords(private val evaluator: Evaluator) {
         )
     }
 
-    private fun contains(frame: Frame, array: YamlNode.Sequence, hasValidation: Boolean): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.contains(
+        frame: Frame,
+        array: YamlNode.Sequence,
+        hasValidation: Boolean,
+    ): Outcome {
         if (!frame.has(CONTAINS)) return Outcome.Valid
         val outcomes = array.items.indices.map { index ->
-            evaluator.child(
-                frame = frame,
-                schemaTokens = listOf(CONTAINS),
-                instance = array.items[index],
-                instanceToken = index.toString(),
-            )
+            with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = listOf(CONTAINS),
+                    instance = array.items[index],
+                    instanceToken = index.toString(),
+                )
+            }
         }
         val matched = outcomes.indices.filter { index -> outcomes[index].isValid }
         val isLatest = frame.scope.dialect == JsonSchemaDialect.Draft202012

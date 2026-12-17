@@ -30,7 +30,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 internal class ReferenceKeywords(private val evaluator: Evaluator) {
     private val index get() = evaluator.index
 
-    fun evaluate(frame: Frame): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame): Outcome {
         val dialect = frame.scope.dialect
         val referenced = followed(frame, Keywords.REF) { _, target -> target }
         val dynamic = Keywords.DYNAMIC_REF.takeIf { dialect == JsonSchemaDialect.Draft202012 }?.let { keyword ->
@@ -43,12 +43,16 @@ internal class ReferenceKeywords(private val evaluator: Evaluator) {
         return evaluator.joined(listOf(references, recursive ?: Outcome.Valid))
     }
 
-    private fun followed(frame: Frame, keyword: String, retarget: (String, SchemaAddress) -> SchemaAddress): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.followed(
+        frame: Frame,
+        keyword: String,
+        retarget: (String, SchemaAddress) -> SchemaAddress,
+    ): Outcome {
         val reference = Instances.textOf(frame.keyword(keyword)) ?: return Outcome.Valid
         return resolved(frame = frame, keyword = keyword, reference = reference, retarget = retarget)
     }
 
-    private fun resolved(
+    private suspend fun DeepRecursiveScope<*, *>.resolved(
         frame: Frame,
         keyword: String,
         reference: String,
@@ -61,8 +65,11 @@ internal class ReferenceKeywords(private val evaluator: Evaluator) {
     private fun unresolved(frame: Frame, keyword: String): Outcome =
         frame.undecided(code = JsonSchemaErrorCode.UnresolvedReference, message = UNRESOLVED, keyword = keyword)
 
-    private fun visited(frame: Frame, keyword: String, target: SchemaAddress): Outcome =
-        evaluator.referenced(frame, keyword, target).annotationsIfValid()
+    private suspend fun DeepRecursiveScope<*, *>.visited(
+        frame: Frame,
+        keyword: String,
+        target: SchemaAddress,
+    ): Outcome = with(evaluator) { referenced(frame, keyword, target) }.annotationsIfValid()
 
     private fun dynamicTarget(frame: Frame, reference: String, target: SchemaAddress): SchemaAddress {
         val anchor = Uris.fragmentOf(reference)?.takeIf { it.isNotEmpty() && !it.startsWith("/") }

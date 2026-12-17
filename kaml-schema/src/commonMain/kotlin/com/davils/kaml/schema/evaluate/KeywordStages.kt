@@ -28,9 +28,9 @@ internal class KeywordStages(private val evaluator: Evaluator) {
     private val values = ValueKeywords(evaluator)
     private val unevaluated = UnevaluatedKeywords(evaluator)
 
-    fun evaluate(frame: Frame): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame): Outcome {
         val dialect = frame.scope.dialect
-        if (dialect == JsonSchemaDialect.Draft07 && frame.has(Keywords.REF)) return references.evaluate(frame)
+        if (dialect == JsonSchemaDialect.Draft07 && frame.has(Keywords.REF)) return with(references) { evaluate(frame) }
         val vocabularies = frame.scope.vocabularies
         val hasApplicators = Vocabulary.Applicator in vocabularies
         val hasValidation = Vocabulary.Validation in vocabularies
@@ -38,19 +38,24 @@ internal class KeywordStages(private val evaluator: Evaluator) {
         val isModern = dialect != JsonSchemaDialect.Draft07
         val hasUnevaluated = isModern && (Vocabulary.Unevaluated in vocabularies || isLegacyUnevaluated)
         val applied = evaluator.joined(
-            listOf(references.evaluate(frame), applicators(frame, hasApplicators, hasValidation)),
+            listOf(with(references) { evaluate(frame) }, applicators(frame, hasApplicators, hasValidation)),
         )
         val validated = evaluator.joined(listOf(applied, stage(hasValidation) { values.evaluate(frame) }))
-        return evaluator.joined(listOf(validated, stage(hasUnevaluated) { unevaluated.evaluate(frame, validated) }))
+        val remaining = stage(hasUnevaluated) { with(unevaluated) { evaluate(frame, validated) } }
+        return evaluator.joined(listOf(validated, remaining))
     }
 
-    private fun applicators(frame: Frame, hasApplicators: Boolean, hasValidation: Boolean): Outcome =
-        stage(hasApplicators) {
-            val combined = evaluator.joined(listOf(combinators.evaluate(frame), arrays.evaluate(frame, hasValidation)))
-            evaluator.joined(listOf(combined, objects.evaluate(frame)))
-        }
+    private suspend fun DeepRecursiveScope<*, *>.applicators(
+        frame: Frame,
+        hasApplicators: Boolean,
+        hasValidation: Boolean,
+    ): Outcome = stage(hasApplicators) {
+        val combinations = with(combinators) { evaluate(frame) }
+        val combined = evaluator.joined(listOf(combinations, with(arrays) { evaluate(frame, hasValidation) }))
+        evaluator.joined(listOf(combined, with(objects) { evaluate(frame) }))
+    }
 
-    private fun stage(isEnabled: Boolean, block: () -> Outcome): Outcome {
+    private inline fun stage(isEnabled: Boolean, block: () -> Outcome): Outcome {
         if (!isEnabled) return Outcome.Valid
         return block()
     }

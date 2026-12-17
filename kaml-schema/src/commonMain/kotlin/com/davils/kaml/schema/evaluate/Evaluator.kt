@@ -51,17 +51,24 @@ internal class Evaluator(val index: SchemaIndex, val isFormatAsserted: Boolean, 
 
     private var isExhausted = false
 
-    fun evaluate(visit: Visit): Outcome = refusalOf(visit) ?: evaluated(visit)
+    private val evaluating = DeepRecursiveFunction<Visit, Outcome> { visit -> refusalOf(visit) ?: evaluated(visit) }
 
-    private fun evaluated(visit: Visit): Outcome {
+    fun evaluate(visit: Visit): Outcome = evaluating(visit)
+
+    private suspend fun DeepRecursiveScope<*, *>.evaluated(visit: Visit): Outcome {
         val schema = visit.address.node as? YamlNode.Mapping ?: return booleanOutcome(visit)
         return entered(visit, schema)
     }
 
-    fun child(frame: Frame, schemaTokens: List<String>, instance: YamlNode, instanceToken: String?): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.child(
+        frame: Frame,
+        schemaTokens: List<String>,
+        instance: YamlNode,
+        instanceToken: String?,
+    ): Outcome {
         val visit = frame.visit
         val address = visit.address.child(schemaTokens) ?: return Outcome.Valid
-        return evaluate(
+        return evaluating.callRecursive(
             Visit(
                 address = address,
                 instance = instance,
@@ -79,12 +86,12 @@ internal class Evaluator(val index: SchemaIndex, val isFormatAsserted: Boolean, 
         return visit.instanceLocation.child(token)
     }
 
-    fun applied(frame: Frame, schemaTokens: List<String>): Outcome =
+    suspend fun DeepRecursiveScope<*, *>.applied(frame: Frame, schemaTokens: List<String>): Outcome =
         child(frame = frame, schemaTokens = schemaTokens, instance = frame.instance, instanceToken = null)
 
-    fun referenced(frame: Frame, keyword: String, target: SchemaAddress): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.referenced(frame: Frame, keyword: String, target: SchemaAddress): Outcome {
         val visit = frame.visit
-        return evaluate(
+        return evaluating.callRecursive(
             visit.copy(
                 address = target,
                 keywordLocation = visit.keywordLocation.child(keyword),
@@ -139,12 +146,12 @@ internal class Evaluator(val index: SchemaIndex, val isFormatAsserted: Boolean, 
         return limit?.let { name -> undecided(visit, JsonSchemaErrorCode.LimitExceeded, limitMessage(name)) }
     }
 
-    private fun entered(visit: Visit, schema: YamlNode.Mapping): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.entered(visit: Visit, schema: YamlNode.Mapping): Outcome {
         val scope = index.scopeOf(visit.address)
             ?: return undecided(visit, JsonSchemaErrorCode.UnresolvedReference, UNINDEXED)
         val isEntered = visit.dynamicScope.lastOrNull()?.resource != scope.resource
         val entered = visit.copy(dynamicScope = visit.dynamicScope + listOfNotNull(scope.takeIf { isEntered }))
-        return stages.evaluate(Frame(entered, schema, scope))
+        return with(stages) { evaluate(Frame(entered, schema, scope)) }
     }
 
     private fun booleanOutcome(visit: Visit): Outcome {

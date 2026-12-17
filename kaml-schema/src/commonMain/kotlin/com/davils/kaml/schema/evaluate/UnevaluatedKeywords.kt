@@ -20,39 +20,43 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.schema.instance.Instances
 
 internal class UnevaluatedKeywords(private val evaluator: Evaluator) {
-    fun evaluate(frame: Frame, sofar: Outcome): Outcome = evaluator.joined(
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame, sofar: Outcome): Outcome = evaluator.joined(
         listOf(items(frame, sofar), properties(frame, sofar)),
     )
 
-    private fun items(frame: Frame, sofar: Outcome): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.items(frame: Frame, sofar: Outcome): Outcome {
         val array = (frame.instance as? YamlNode.Sequence)?.takeIf { frame.has(UNEVALUATED_ITEMS) }
             ?: return Outcome.Valid
         val remaining = array.items.indices.filterNot { index -> index in sofar.items }
         val outcomes = remaining.map { index ->
-            val outcome = evaluator.child(
-                frame = frame,
-                schemaTokens = listOf(UNEVALUATED_ITEMS),
-                instance = array.items[index],
-                instanceToken = index.toString(),
-            )
+            val outcome = with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = listOf(UNEVALUATED_ITEMS),
+                    instance = array.items[index],
+                    instanceToken = index.toString(),
+                )
+            }
             outcome.withoutAnnotations()
         }
         return evaluator.joined(listOf(Outcome(items = Marks.all(array.items.size)), evaluator.joined(outcomes)))
     }
 
-    private fun properties(frame: Frame, sofar: Outcome): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.properties(frame: Frame, sofar: Outcome): Outcome {
         val instance = (frame.instance as? YamlNode.Mapping)?.takeIf { frame.has(UNEVALUATED_PROPERTIES) }
             ?: return Outcome.Valid
         val members = Instances.membersOf(instance)
         val remaining = members.indices.filterNot { index -> index in sofar.properties }
         val outcomes = remaining.map { index ->
             val [name, value] = members[index]
-            val outcome = evaluator.child(
-                frame = frame,
-                schemaTokens = listOf(UNEVALUATED_PROPERTIES),
-                instance = value,
-                instanceToken = name,
-            )
+            val outcome = with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = listOf(UNEVALUATED_PROPERTIES),
+                    instance = value,
+                    instanceToken = name,
+                )
+            }
             outcome.withoutAnnotations()
         }
         return evaluator.joined(listOf(Outcome(properties = Marks.all(members.size)), evaluator.joined(outcomes)))

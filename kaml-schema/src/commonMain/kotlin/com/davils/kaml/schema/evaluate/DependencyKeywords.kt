@@ -23,7 +23,7 @@ import com.davils.kaml.schema.instance.Instances
 import com.davils.kaml.schema.instance.Member
 
 internal class DependencyKeywords(private val evaluator: Evaluator) {
-    fun evaluate(frame: Frame): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame): Outcome {
         val isLegacy = frame.scope.dialect == JsonSchemaDialect.Draft07
         val keyword = LEGACY.takeIf { isLegacy } ?: MODERN
         val schemas = frame.keyword(keyword) as? YamlNode.Mapping
@@ -43,9 +43,14 @@ internal class DependencyKeywords(private val evaluator: Evaluator) {
         )
     }
 
-    private fun dependency(frame: Frame, keyword: String, member: Member, present: Present): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.dependency(
+        frame: Frame,
+        keyword: String,
+        member: Member,
+        present: Present,
+    ): Outcome {
         val names = member.value as? YamlNode.Sequence
-            ?: return evaluator.applied(frame, listOf(keyword, member.name)).annotationsIfValid()
+            ?: return with(evaluator) { applied(frame, listOf(keyword, member.name)) }.annotationsIfValid()
         val missing = names.items.mapNotNull(Instances::textOf).filterNot { name -> name in present }
         return Requirements.missing(
             frame = frame,

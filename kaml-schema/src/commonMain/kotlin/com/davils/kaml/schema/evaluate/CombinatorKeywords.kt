@@ -22,18 +22,22 @@ import com.davils.kaml.schema.JsonSchemaErrorCode
 internal class CombinatorKeywords(private val evaluator: Evaluator) {
     private val dependencies = DependencyKeywords(evaluator)
 
-    fun evaluate(frame: Frame): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame): Outcome {
         val all = branches(frame, ALL_OF, evaluator::joined)
         val any = branches(frame, ANY_OF) { outcomes -> anyOf(frame, outcomes) }
         val one = branches(frame, ONE_OF) { outcomes -> oneOf(frame, outcomes) }
         val combined = evaluator.joined(listOf(all, any, one, not(frame), conditional(frame)))
-        return evaluator.joined(listOf(combined, dependencies.evaluate(frame)))
+        return evaluator.joined(listOf(combined, with(dependencies) { evaluate(frame) }))
     }
 
-    private fun branches(frame: Frame, keyword: String, combine: (List<Outcome>) -> Outcome): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.branches(
+        frame: Frame,
+        keyword: String,
+        combine: (List<Outcome>) -> Outcome,
+    ): Outcome {
         val schemas = frame.keyword(keyword) as? YamlNode.Sequence ?: return Outcome.Valid
         val outcomes = schemas.items.indices.map { index ->
-            evaluator.applied(frame, listOf(keyword, index.toString())).annotationsIfValid()
+            with(evaluator) { applied(frame, listOf(keyword, index.toString())) }.annotationsIfValid()
         }
         return combine(outcomes)
     }
@@ -55,20 +59,25 @@ internal class CombinatorKeywords(private val evaluator: Evaluator) {
         return evaluator.joined(listOf(failure, evaluator.joined(explained)))
     }
 
-    private fun not(frame: Frame): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.not(frame: Frame): Outcome {
         if (!frame.has(NOT)) return Outcome.Valid
-        val outcome = evaluator.applied(frame, listOf(NOT))
+        val outcome = with(evaluator) { applied(frame, listOf(NOT)) }
         val undecided = Outcome(undecided = outcome.undecided)
         val failure = frame.failure(JsonSchemaErrorCode.Not, "matches a schema it must not match")
         return evaluator.joined(listOf(failure.takeIf { outcome.isValid } ?: Outcome.Valid, undecided))
     }
 
-    private fun conditional(frame: Frame): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.conditional(frame: Frame): Outcome {
         if (!frame.has(IF)) return Outcome.Valid
-        val condition = evaluator.applied(frame, listOf(IF))
+        val condition = with(evaluator) { applied(frame, listOf(IF)) }
         val branch = THEN.takeIf { condition.isValid } ?: ELSE
-        val outcome = branch.takeIf(frame::has)?.let { evaluator.applied(frame, listOf(it)).annotationsIfValid() }
-        return evaluator.joined(listOf(condition.annotationsIfValid().withoutErrors(), outcome ?: Outcome.Valid))
+        val outcome = branched(frame, branch)
+        return evaluator.joined(listOf(condition.annotationsIfValid().withoutErrors(), outcome))
+    }
+
+    private suspend fun DeepRecursiveScope<*, *>.branched(frame: Frame, branch: String): Outcome {
+        if (!frame.has(branch)) return Outcome.Valid
+        return with(evaluator) { applied(frame, listOf(branch)) }.annotationsIfValid()
     }
 
     private fun undecidedOf(outcomes: List<Outcome>): Outcome =

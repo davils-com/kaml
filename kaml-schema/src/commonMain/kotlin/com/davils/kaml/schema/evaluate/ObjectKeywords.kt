@@ -28,12 +28,12 @@ import com.davils.kaml.schema.instance.Member
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class ObjectKeywords(private val evaluator: Evaluator) {
-    fun evaluate(frame: Frame): Outcome {
+    suspend fun DeepRecursiveScope<*, *>.evaluate(frame: Frame): Outcome {
         val instance = frame.instance as? YamlNode.Mapping ?: return Outcome.Valid
         return members(frame, Instances.membersOf(instance))
     }
 
-    private fun members(frame: Frame, members: List<Member>): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.members(frame: Frame, members: List<Member>): Outcome {
         val patterns = patternsOf(frame, members) ?: return evaluator.exhausted(frame)
         return evaluator.joined(
             listOf(
@@ -45,14 +45,18 @@ internal class ObjectKeywords(private val evaluator: Evaluator) {
         )
     }
 
-    private fun properties(frame: Frame, members: List<Member>): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.properties(frame: Frame, members: List<Member>): Outcome {
         val declared = frame.keyword(PROPERTIES) as? YamlNode.Mapping ?: return Outcome.Valid
         val names = Present.of(declared)
         val indices = members.indices.filter { index -> members[index].name in names }
         return applied(frame, members, indices) { name -> listOf(PROPERTIES, name) }
     }
 
-    private fun patternProperties(frame: Frame, members: List<Member>, patterns: List<PatternMatch>): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.patternProperties(
+        frame: Frame,
+        members: List<Member>,
+        patterns: List<PatternMatch>,
+    ): Outcome {
         val outcomes = patterns.map { match ->
             val unsupported = match.unsupported(frame, members)
             unsupported ?: applied(frame, members, match.indices) { listOf(Keywords.PATTERN_PROPERTIES, match.pattern) }
@@ -60,7 +64,11 @@ internal class ObjectKeywords(private val evaluator: Evaluator) {
         return evaluator.joined(outcomes)
     }
 
-    private fun additionalProperties(frame: Frame, members: List<Member>, patterns: List<PatternMatch>): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.additionalProperties(
+        frame: Frame,
+        members: List<Member>,
+        patterns: List<PatternMatch>,
+    ): Outcome {
         if (!frame.has(ADDITIONAL_PROPERTIES)) return Outcome.Valid
         val declared = (frame.keyword(PROPERTIES) as? YamlNode.Mapping)?.let(Present::of)
         val matched = patterns.flatMap(PatternMatch::indices).toSet()
@@ -72,22 +80,24 @@ internal class ObjectKeywords(private val evaluator: Evaluator) {
         return evaluator.joined(listOf(outcome, evaluator.joined(unsupported)))
     }
 
-    private fun propertyNames(frame: Frame, members: List<Member>): Outcome {
+    private suspend fun DeepRecursiveScope<*, *>.propertyNames(frame: Frame, members: List<Member>): Outcome {
         if (!frame.has(PROPERTY_NAMES)) return Outcome.Valid
         val outcomes = members.map { member ->
             val name = yamlScalar(member.name)
-            val outcome = evaluator.child(
-                frame = frame,
-                schemaTokens = listOf(PROPERTY_NAMES),
-                instance = name,
-                instanceToken = null,
-            )
+            val outcome = with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = listOf(PROPERTY_NAMES),
+                    instance = name,
+                    instanceToken = null,
+                )
+            }
             outcome.withoutAnnotations()
         }
         return evaluator.joined(outcomes)
     }
 
-    private fun applied(
+    private suspend fun DeepRecursiveScope<*, *>.applied(
         frame: Frame,
         members: List<Member>,
         indices: List<Int>,
@@ -95,12 +105,14 @@ internal class ObjectKeywords(private val evaluator: Evaluator) {
     ): Outcome {
         val outcomes = indices.map { index ->
             val [name, value] = members[index]
-            val outcome = evaluator.child(
-                frame = frame,
-                schemaTokens = tokens(name),
-                instance = value,
-                instanceToken = name,
-            )
+            val outcome = with(evaluator) {
+                child(
+                    frame = frame,
+                    schemaTokens = tokens(name),
+                    instance = value,
+                    instanceToken = name,
+                )
+            }
             outcome.withoutAnnotations()
         }
         val annotation = Outcome(properties = Marks.of(indices, members.size))
