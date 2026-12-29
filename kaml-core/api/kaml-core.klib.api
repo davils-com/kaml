@@ -1097,6 +1097,8 @@ final class com.davils.kaml.core.schema/YamlTagDefinition { // com.davils.kaml.c
 }
 
 final class com.davils.kaml.core.source/YamlSource { // com.davils.kaml.core.source/YamlSource|null[0]
+    final val encoding // com.davils.kaml.core.source/YamlSource.encoding|{}encoding[0]
+        final fun <get-encoding>(): com.davils.kaml.core.source/YamlEncoding? // com.davils.kaml.core.source/YamlSource.encoding.<get-encoding>|<get-encoding>(){}[0]
     final val name // com.davils.kaml.core.source/YamlSource.name|{}name[0]
         final fun <get-name>(): kotlin/String? // com.davils.kaml.core.source/YamlSource.name.<get-name>|<get-name>(){}[0]
 
@@ -1448,6 +1450,8 @@ final object com.davils.kaml.core/YamlViolationCodes { // com.davils.kaml.core/Y
         final fun <get-CORE_TAG>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaml.core/YamlViolationCodes.CORE_TAG.<get-CORE_TAG>|<get-CORE_TAG>(){}[0]
     final val DUPLICATE_TAG // com.davils.kaml.core/YamlViolationCodes.DUPLICATE_TAG|{}DUPLICATE_TAG[0]
         final fun <get-DUPLICATE_TAG>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaml.core/YamlViolationCodes.DUPLICATE_TAG.<get-DUPLICATE_TAG>|<get-DUPLICATE_TAG>(){}[0]
+    final val INVALID_FORMAT_OPTION // com.davils.kaml.core/YamlViolationCodes.INVALID_FORMAT_OPTION|{}INVALID_FORMAT_OPTION[0]
+        final fun <get-INVALID_FORMAT_OPTION>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaml.core/YamlViolationCodes.INVALID_FORMAT_OPTION.<get-INVALID_FORMAT_OPTION>|<get-INVALID_FORMAT_OPTION>(){}[0]
     final val INVALID_INDENT // com.davils.kaml.core/YamlViolationCodes.INVALID_INDENT|{}INVALID_INDENT[0]
         final fun <get-INVALID_INDENT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaml.core/YamlViolationCodes.INVALID_INDENT.<get-INVALID_INDENT>|<get-INVALID_INDENT>(){}[0]
     final val INVALID_LINE_BREAK // com.davils.kaml.core/YamlViolationCodes.INVALID_LINE_BREAK|{}INVALID_LINE_BREAK[0]

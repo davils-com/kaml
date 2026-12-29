@@ -90,6 +90,7 @@ public final class com/davils/kaml/core/YamlViolationCodes {
 	public final fun getBLANK_TAG-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCORE_TAG-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDUPLICATE_TAG-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_FORMAT_OPTION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_INDENT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_LINE_BREAK-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNOT_POSITIVE-J_S2PC0 ()Ljava/lang/String;
@@ -801,6 +802,7 @@ public final class com/davils/kaml/core/source/YamlEncoding : java/lang/Enum {
 
 public final class com/davils/kaml/core/source/YamlSource {
 	public static final field Companion Lcom/davils/kaml/core/source/YamlSource$Companion;
+	public final fun getEncoding ()Lcom/davils/kaml/core/source/YamlEncoding;
 	public final fun getName ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
