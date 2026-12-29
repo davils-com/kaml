@@ -40,13 +40,14 @@ public class YamlMerged internal constructor(public val node: YamlNode, origins:
 
     /**
      * Returns the name of the layer the value at [pointer] comes from: that of [pointer] itself, or of its nearest
-     * ancestor that [origins] lists.
+     * ancestor that [origins] lists. The root is always listed, so a location that no layer set or that [node] does not
+     * have answers with the layer of its nearest listed ancestor as well, at worst with that of the root.
      *
      * The pointer is walked once from the root, so the time grows with the depth of the merged graph at most, not
      * with the square of the length of [pointer].
      *
      * @param pointer the location in [node].
-     * @return the name of the layer, or `null` if no ancestor of [pointer] is listed.
+     * @return the name of the layer, never `null`.
      * @since 1.0.0
      */
     public fun originOf(pointer: JsonPointer): String? = index.originOf(pointer)
