@@ -139,17 +139,23 @@ internal class LayerMerging(private val options: YamlMergeOptions, limits: YamlL
         sequence: YamlNode.Sequence,
         overlay: Overlay,
     ): Traced = when (val merge = options.sequenceMergeAt(overlay.pattern)) {
-        YamlSequenceMerge.Replace -> whole(sequence, overlay.layer, overlay.pattern.tokens.size)
+        YamlSequenceMerge.Replace -> {
+            whole(sequence, overlay.layer, overlay.pattern.tokens.size)
+        }
 
-        YamlSequenceMerge.Append -> appendedTo(base, sequence, overlay)
+        YamlSequenceMerge.Append -> {
+            appendedTo(base, sequence, overlay)
+        }
 
-        is YamlSequenceMerge.ByKey -> with(keyed) {
-            merged(
-                base = base,
-                sequence = sequence,
-                items = overlay.child(sequence, ANY),
-                key = merge.key,
-            )
+        is YamlSequenceMerge.ByKey -> {
+            with(keyed) {
+                merged(
+                    base = base,
+                    sequence = sequence,
+                    items = overlay.child(sequence, ANY),
+                    key = merge.key,
+                )
+            }
         }
     }
 

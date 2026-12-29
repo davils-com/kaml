@@ -88,23 +88,37 @@ internal class DescriptorSchemas(
     private fun plainSchemaOf(descriptor: SerialDescriptor, depth: Int): YamlNode {
         if (descriptor.isInline) return inlineOf(descriptor, depth)
         return when (val kind = descriptor.kind) {
-            is PrimitiveKind -> mapping(Primitives.of(kind))
+            is PrimitiveKind -> {
+                mapping(Primitives.of(kind))
+            }
 
-            SerialKind.ENUM -> enumOf(descriptor)
+            SerialKind.ENUM -> {
+                enumOf(descriptor)
+            }
 
-            StructureKind.CLASS, StructureKind.OBJECT -> referenced(
-                descriptor,
-            ) { classOf(descriptor, emptyList(), depth) }
+            StructureKind.CLASS, StructureKind.OBJECT -> {
+                referenced(descriptor) { classOf(descriptor, emptyList(), depth) }
+            }
 
-            StructureKind.LIST -> mapping(listOf(TYPE to yamlScalar(ARRAY), ITEMS to element(descriptor, 0, depth)))
+            StructureKind.LIST -> {
+                mapping(listOf(TYPE to yamlScalar(ARRAY), ITEMS to element(descriptor, 0, depth)))
+            }
 
-            StructureKind.MAP -> mapOf(descriptor, depth)
+            StructureKind.MAP -> {
+                mapOf(descriptor, depth)
+            }
 
-            PolymorphicKind.SEALED -> referenced(descriptor) { polymorphic(sealedSubclasses(descriptor), depth) }
+            PolymorphicKind.SEALED -> {
+                referenced(descriptor) { polymorphic(sealedSubclasses(descriptor), depth) }
+            }
 
-            PolymorphicKind.OPEN -> openOf(descriptor, depth)
+            PolymorphicKind.OPEN -> {
+                openOf(descriptor, depth)
+            }
 
-            SerialKind.CONTEXTUAL -> contextualOf(descriptor, depth)
+            SerialKind.CONTEXTUAL -> {
+                contextualOf(descriptor, depth)
+            }
         }
     }
 

@@ -50,15 +50,19 @@ internal class EditWriter(tree: YamlSyntaxTree, document: YamlDocumentSyntax?) {
         val key = text.key(name)?.takeIf { mapping.node.kind != YamlSyntaxKind.FLOW_PAIR } ?: return unsupported()
         val entries = mapping.entries
         return when (mapping.isFlow) {
-            true -> written(text.flow(value)) { flow ->
-                layout.flowInsertion(
-                    collection = mapping.node,
-                    last = entries.lastOrNull()?.node,
-                    item = "$key: $flow",
-                )
+            true -> {
+                written(text.flow(value)) { flow ->
+                    layout.flowInsertion(
+                        collection = mapping.node,
+                        last = entries.lastOrNull()?.node,
+                        item = "$key: $flow",
+                    )
+                }
             }
 
-            false -> EditStep.Edits(blockInsertion(entries.last(), key, value))
+            false -> {
+                EditStep.Edits(blockInsertion(entries.last(), key, value))
+            }
         }
     }
 

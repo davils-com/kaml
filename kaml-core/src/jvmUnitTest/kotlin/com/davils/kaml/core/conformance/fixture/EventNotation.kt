@@ -42,33 +42,53 @@ internal object EventNotation {
     fun of(events: List<YamlEvent>): String = events.joinToString("\n", transform = ::line)
 
     private fun line(event: YamlEvent): String = when (event) {
-        is YamlEvent.StreamStart -> "+STR"
+        is YamlEvent.StreamStart -> {
+            "+STR"
+        }
 
-        is YamlEvent.StreamEnd -> "-STR"
+        is YamlEvent.StreamEnd -> {
+            "-STR"
+        }
 
-        is YamlEvent.DocumentStart -> listOfNotNull("+DOC", "---".takeIf { event.isExplicit }).joinToString(" ")
+        is YamlEvent.DocumentStart -> {
+            listOfNotNull("+DOC", "---".takeIf { event.isExplicit }).joinToString(" ")
+        }
 
-        is YamlEvent.DocumentEnd -> listOfNotNull("-DOC", "...".takeIf { event.isExplicit }).joinToString(" ")
+        is YamlEvent.DocumentEnd -> {
+            listOfNotNull("-DOC", "...".takeIf { event.isExplicit }).joinToString(" ")
+        }
 
-        is YamlEvent.SequenceStart -> collection(
-            start = "+SEQ",
-            flow = "[]",
-            properties = Properties(event.style, event.anchor, event.tag),
-        )
+        is YamlEvent.SequenceStart -> {
+            collection(
+                start = "+SEQ",
+                flow = "[]",
+                properties = Properties(event.style, event.anchor, event.tag),
+            )
+        }
 
-        is YamlEvent.SequenceEnd -> "-SEQ"
+        is YamlEvent.SequenceEnd -> {
+            "-SEQ"
+        }
 
-        is YamlEvent.MappingStart -> collection(
-            start = "+MAP",
-            flow = "{}",
-            properties = Properties(event.style, event.anchor, event.tag),
-        )
+        is YamlEvent.MappingStart -> {
+            collection(
+                start = "+MAP",
+                flow = "{}",
+                properties = Properties(event.style, event.anchor, event.tag),
+            )
+        }
 
-        is YamlEvent.MappingEnd -> "-MAP"
+        is YamlEvent.MappingEnd -> {
+            "-MAP"
+        }
 
-        is YamlEvent.Alias -> "=ALI *${event.anchor.name}"
+        is YamlEvent.Alias -> {
+            "=ALI *${event.anchor.name}"
+        }
 
-        is YamlEvent.Scalar -> scalar(event)
+        is YamlEvent.Scalar -> {
+            scalar(event)
+        }
     }
 
     private fun collection(start: String, flow: String, properties: Properties): String {

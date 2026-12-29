@@ -38,24 +38,30 @@ internal class TracedNodes(private val count: NodeCount) {
         count.checkDepth(pointer.tokens.size)
         origins.add(pointer to traced.origin)
         return when (traced) {
-            is Traced.Whole -> traced.node
+            is Traced.Whole -> {
+                traced.node
+            }
 
-            is Traced.Members -> GraphNodes.withEntries(
-                traced.template,
-                traced.entries.map { [key, value] ->
-                    val child = pointer.child(Members.tokenOf(key))
-                    YamlEntry(key = key, value = callRecursive(Placed(traced = value, pointer = child)))
-                },
-                traced.template.anchor,
-            )
+            is Traced.Members -> {
+                GraphNodes.withEntries(
+                    traced.template,
+                    traced.entries.map { [key, value] ->
+                        val child = pointer.child(Members.tokenOf(key))
+                        YamlEntry(key = key, value = callRecursive(Placed(traced = value, pointer = child)))
+                    },
+                    traced.template.anchor,
+                )
+            }
 
-            is Traced.Items -> GraphNodes.withItems(
-                traced.template,
-                traced.all.mapIndexed { index, item ->
-                    callRecursive(Placed(traced = item, pointer = pointer.child(index)))
-                },
-                traced.template.anchor,
-            )
+            is Traced.Items -> {
+                GraphNodes.withItems(
+                    traced.template,
+                    traced.all.mapIndexed { index, item ->
+                        callRecursive(Placed(traced = item, pointer = pointer.child(index)))
+                    },
+                    traced.template.anchor,
+                )
+            }
         }
     }
 

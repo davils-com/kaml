@@ -46,21 +46,33 @@ internal class FilterEvaluator(
     private suspend fun DeepRecursiveScope<*, *>.tested(expression: FilterExpression, current: YamlNode): Boolean {
         functions.budget.chargeOrFail()
         return when (expression) {
-            is FilterExpression.Or -> expression.operands.any { test(it, current) }
+            is FilterExpression.Or -> {
+                expression.operands.any { test(it, current) }
+            }
 
-            is FilterExpression.And -> expression.operands.all { test(it, current) }
+            is FilterExpression.And -> {
+                expression.operands.all { test(it, current) }
+            }
 
-            is FilterExpression.Not -> !test(expression.operand, current)
+            is FilterExpression.Not -> {
+                !test(expression.operand, current)
+            }
 
-            is FilterExpression.Comparison -> comparison.compare(
-                left = value(expression.left, current),
-                operator = expression.operator,
-                right = value(expression.right, current),
-            )
+            is FilterExpression.Comparison -> {
+                comparison.compare(
+                    left = value(expression.left, current),
+                    operator = expression.operator,
+                    right = value(expression.right, current),
+                )
+            }
 
-            is FilterExpression.Existence -> evaluated(expression.query, current).isNotEmpty()
+            is FilterExpression.Existence -> {
+                evaluated(expression.query, current).isNotEmpty()
+            }
 
-            is FilterExpression.Call -> (call(expression.call, current) as ArgumentValue.Logical).isTrue
+            is FilterExpression.Call -> {
+                (call(expression.call, current) as ArgumentValue.Logical).isTrue
+            }
         }
     }
 

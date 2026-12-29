@@ -124,12 +124,16 @@ public class JsonPath private constructor(
         @OptIn(DavilsInternal::class)
         public fun parse(expression: String, limits: YamlLimits = YamlLimits.Untrusted): JsonPath =
             when (val reading = PathParsing.read(expression, limits)) {
-                is PathReading.Read -> JsonPath(expression, limits, reading.query)
+                is PathReading.Read -> {
+                    JsonPath(expression, limits, reading.query)
+                }
 
-                is PathReading.Refused -> throw IllegalArgumentException(
-                    "${SafeText.quoted(expression)} is not a JSONPath query: ${reading.reason} at offset " +
-                        "${reading.offset}",
-                )
+                is PathReading.Refused -> {
+                    throw IllegalArgumentException(
+                        "${SafeText.quoted(expression)} is not a JSONPath query: ${reading.reason} at offset " +
+                            "${reading.offset}",
+                    )
+                }
             }
 
         /**

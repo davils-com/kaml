@@ -32,13 +32,17 @@ internal object NodeSizes {
 
     private fun enqueueChildren(node: YamlNode, pending: MutableList<YamlNode>) {
         when (node) {
-            is YamlNode.Scalar -> Unit
+            is YamlNode.Scalar -> {}
 
-            is YamlNode.Sequence -> pending.addAll(node.items)
+            is YamlNode.Sequence -> {
+                pending.addAll(node.items)
+            }
 
-            is YamlNode.Mapping -> node.entries.forEach { entry ->
-                pending.add(entry.key)
-                pending.add(entry.value)
+            is YamlNode.Mapping -> {
+                node.entries.forEach { entry ->
+                    pending.add(entry.key)
+                    pending.add(entry.value)
+                }
             }
         }
     }

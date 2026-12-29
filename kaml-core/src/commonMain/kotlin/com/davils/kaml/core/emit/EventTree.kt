@@ -48,35 +48,55 @@ internal class EventTree(private val configuration: YamlConfiguration) {
 
     private fun accept(event: YamlEvent, isFirst: Boolean) {
         when (event) {
-            is YamlEvent.StreamStart -> require(isFirst) { MISPLACED_STREAM_START }
+            is YamlEvent.StreamStart -> {
+                require(isFirst) { MISPLACED_STREAM_START }
+            }
 
-            is YamlEvent.StreamEnd -> endStream()
+            is YamlEvent.StreamEnd -> {
+                endStream()
+            }
 
-            is YamlEvent.DocumentStart -> startDocument(event)
+            is YamlEvent.DocumentStart -> {
+                startDocument(event)
+            }
 
-            is YamlEvent.DocumentEnd -> endDocument(event)
+            is YamlEvent.DocumentEnd -> {
+                endDocument(event)
+            }
 
-            is YamlEvent.SequenceStart -> open(
-                anchor = event.anchor,
-                tag = event.tag,
-                style = event.style,
-                isMapping = false,
-            )
+            is YamlEvent.SequenceStart -> {
+                open(
+                    anchor = event.anchor,
+                    tag = event.tag,
+                    style = event.style,
+                    isMapping = false,
+                )
+            }
 
-            is YamlEvent.MappingStart -> open(
-                anchor = event.anchor,
-                tag = event.tag,
-                style = event.style,
-                isMapping = true,
-            )
+            is YamlEvent.MappingStart -> {
+                open(
+                    anchor = event.anchor,
+                    tag = event.tag,
+                    style = event.style,
+                    isMapping = true,
+                )
+            }
 
-            is YamlEvent.SequenceEnd -> close(isMapping = false)
+            is YamlEvent.SequenceEnd -> {
+                close(isMapping = false)
+            }
 
-            is YamlEvent.MappingEnd -> close(isMapping = true)
+            is YamlEvent.MappingEnd -> {
+                close(isMapping = true)
+            }
 
-            is YamlEvent.Scalar -> attach(scalar(event))
+            is YamlEvent.Scalar -> {
+                attach(scalar(event))
+            }
 
-            is YamlEvent.Alias -> attach(EmitNode.Alias(aliasName(event.anchor)))
+            is YamlEvent.Alias -> {
+                attach(EmitNode.Alias(aliasName(event.anchor)))
+            }
         }
     }
 

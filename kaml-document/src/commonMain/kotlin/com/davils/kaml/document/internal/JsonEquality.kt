@@ -69,15 +69,21 @@ internal class JsonEquality(private val budget: WorkBudget, private val maximumD
     }
 
     private fun isShallowEqual(pair: Pending, pending: ArrayDeque<Pending>): Boolean = when (val left = pair.left) {
-        is YamlNode.Scalar -> (pair.right as? YamlNode.Scalar)?.let { right -> isScalarEqual(left, right) } == true
+        is YamlNode.Scalar -> {
+            (pair.right as? YamlNode.Scalar)?.let { right -> isScalarEqual(left, right) } == true
+        }
 
-        is YamlNode.Sequence -> (pair.right as? YamlNode.Sequence)?.let { right ->
-            itemsQueued(left = left, right = right, depth = pair.depth + 1, pending = pending)
-        } == true
+        is YamlNode.Sequence -> {
+            (pair.right as? YamlNode.Sequence)?.let { right ->
+                itemsQueued(left = left, right = right, depth = pair.depth + 1, pending = pending)
+            } == true
+        }
 
-        is YamlNode.Mapping -> (pair.right as? YamlNode.Mapping)?.let { right ->
-            membersQueued(left = left, right = right, depth = pair.depth + 1, pending = pending)
-        } == true
+        is YamlNode.Mapping -> {
+            (pair.right as? YamlNode.Mapping)?.let { right ->
+                membersQueued(left = left, right = right, depth = pair.depth + 1, pending = pending)
+            } == true
+        }
     }
 
     private fun isScalarEqual(left: YamlNode.Scalar, right: YamlNode.Scalar): Boolean {

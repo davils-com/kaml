@@ -27,13 +27,17 @@ internal object NodeCount {
             val node = pending.removeLast()
             count++
             when (node) {
-                is YamlNode.Scalar -> Unit
+                is YamlNode.Scalar -> {}
 
-                is YamlNode.Sequence -> pending.addAll(node.items)
+                is YamlNode.Sequence -> {
+                    pending.addAll(node.items)
+                }
 
-                is YamlNode.Mapping -> node.entries.forEach { entry ->
-                    pending.addLast(entry.key)
-                    pending.addLast(entry.value)
+                is YamlNode.Mapping -> {
+                    node.entries.forEach { entry ->
+                        pending.addLast(entry.key)
+                        pending.addLast(entry.value)
+                    }
                 }
             }
         }

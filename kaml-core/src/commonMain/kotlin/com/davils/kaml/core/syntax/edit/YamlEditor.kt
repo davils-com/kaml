@@ -54,7 +54,7 @@ import com.davils.kore.core.text.TextEdit
  * document makes every edit refuse with [YamlEditRefusal.MissingDocument].
  * @since 1.0.0
  */
-public class YamlEditor(private val tree: YamlSyntaxTree, private val document: Int = 0) {
+public class YamlEditor(private val tree: YamlSyntaxTree, document: Int = 0) {
     private val syntax = tree.documents.getOrNull(document)
     private val writer = EditWriter(tree, syntax)
     private val setting = ValueSetting(writer)

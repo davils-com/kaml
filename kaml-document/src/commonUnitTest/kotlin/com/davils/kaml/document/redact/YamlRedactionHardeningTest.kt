@@ -75,13 +75,19 @@ private fun scalarsOf(node: YamlNode): List<String> {
     pending.addLast(node)
     while (pending.isNotEmpty()) {
         when (val current = pending.removeLast()) {
-            is YamlNode.Scalar -> found.add(current.value)
+            is YamlNode.Scalar -> {
+                found.add(current.value)
+            }
 
-            is YamlNode.Sequence -> current.items.forEach(pending::addLast)
+            is YamlNode.Sequence -> {
+                current.items.forEach(pending::addLast)
+            }
 
-            is YamlNode.Mapping -> current.entries.forEach { entry ->
-                pending.addLast(entry.key)
-                pending.addLast(entry.value)
+            is YamlNode.Mapping -> {
+                current.entries.forEach { entry ->
+                    pending.addLast(entry.key)
+                    pending.addLast(entry.value)
+                }
             }
         }
     }

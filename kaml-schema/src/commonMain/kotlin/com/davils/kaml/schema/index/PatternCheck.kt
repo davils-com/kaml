@@ -37,16 +37,24 @@ internal class PatternCheck private constructor(val regexp: LinearRegexp?, val p
                 maximumDepth = limits.maximumSchemaDepth,
             )
             return when (compilation) {
-                is RegexpCompilation.Compiled -> PatternCheck(compilation.regexp, problem = null)
+                is RegexpCompilation.Compiled -> {
+                    PatternCheck(compilation.regexp, problem = null)
+                }
 
-                RegexpCompilation.Invalid -> PatternCheck(regexp = null, JsonSchemaViolationCodes.INVALID_PATTERN)
+                RegexpCompilation.Invalid -> {
+                    PatternCheck(regexp = null, JsonSchemaViolationCodes.INVALID_PATTERN)
+                }
 
-                RegexpCompilation.Unsupported -> PatternCheck(
-                    regexp = null,
-                    JsonSchemaViolationCodes.UNSUPPORTED_PATTERN,
-                )
+                RegexpCompilation.Unsupported -> {
+                    PatternCheck(
+                        regexp = null,
+                        JsonSchemaViolationCodes.UNSUPPORTED_PATTERN,
+                    )
+                }
 
-                RegexpCompilation.TooLarge -> PatternCheck(regexp = null, JsonSchemaViolationCodes.PATTERN_TOO_LARGE)
+                RegexpCompilation.TooLarge -> {
+                    PatternCheck(regexp = null, JsonSchemaViolationCodes.PATTERN_TOO_LARGE)
+                }
             }
         }
     }
