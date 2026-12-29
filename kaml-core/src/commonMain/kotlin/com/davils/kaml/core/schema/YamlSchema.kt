@@ -22,6 +22,7 @@ import com.davils.kaml.core.model.YamlNodeKind
 import com.davils.kaml.core.model.YamlTag
 import com.davils.kaml.core.node.internal.ScalarValue
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -143,11 +144,12 @@ public class YamlSchema internal constructor(
         predicate: (String) -> Boolean,
         text: String,
         failed: (YamlTag) -> Unit,
-    ): Boolean = try {
-        predicate(text)
-    } catch (_: Exception) {
+    ): Boolean {
+        val outcome = isolated { predicate(text) }
+        val failure = outcome.exceptionOrNull() ?: return outcome.getOrThrow()
+        if (failure is Error) throw failure
         failed(tag)
-        false
+        return false
     }
 
     internal fun isKnown(tag: YamlTag, kind: YamlNodeKind): Boolean {

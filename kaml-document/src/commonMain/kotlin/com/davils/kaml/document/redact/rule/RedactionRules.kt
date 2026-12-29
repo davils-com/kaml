@@ -18,6 +18,7 @@ package com.davils.kaml.document.redact.rule
 
 import com.davils.kaml.core.limit.YamlLimits
 import com.davils.kaml.document.path.JsonPath
+import com.davils.kore.core.failure.isolated
 
 internal class RedactionRules(
     val replacement: String,
@@ -49,7 +50,7 @@ internal class RedactionRules(
     }
 
     private fun accepted(predicate: (String) -> Boolean, key: String): Boolean {
-        val outcome = runCatching { predicate(key) }
+        val outcome = isolated { predicate(key) }
         val failure = outcome.exceptionOrNull()
         if (failure is Error) throw failure
         return checkNotNull(outcome.getOrNull()) { "A key predicate of the redaction failed" }
