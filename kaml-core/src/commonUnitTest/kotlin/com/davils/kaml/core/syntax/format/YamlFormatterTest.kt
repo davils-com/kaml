@@ -16,6 +16,7 @@
 
 package com.davils.kaml.core.syntax.format
 
+import com.davils.kaml.core.YamlViolationCodes
 import com.davils.kaml.core.fixture.lines
 import com.davils.kaml.core.limit.YamlLimits
 import com.davils.kaml.core.syntax.YamlSyntaxTree
@@ -160,7 +161,15 @@ class YamlFormatterTest : FunSpec({
         test("rejects invalid options") {
             shouldThrow<ValidationException> { yamlFormatOptions { indent = 0 } }
             shouldThrow<ValidationException> { yamlFormatOptions { indent = TOO_WIDE } }
-            shouldThrow<ValidationException> { yamlFormatOptions { maximumEmptyLines = -1 } }
+            val failure = shouldThrow<ValidationException> {
+                yamlFormatOptions {
+                    indent = 0
+                    maximumEmptyLines = -1
+                }
+            }
+
+            failure.report.errors.map { violation -> violation.code } shouldBe
+                listOf(YamlViolationCodes.INVALID_FORMAT_OPTION, YamlViolationCodes.INVALID_FORMAT_OPTION)
         }
 
         test("describes its options") {

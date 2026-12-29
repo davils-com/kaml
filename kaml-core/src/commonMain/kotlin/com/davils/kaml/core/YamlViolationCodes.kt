@@ -75,4 +75,12 @@ public object YamlViolationCodes {
      * @since 1.0.0
      */
     public val INVALID_LINE_BREAK: ViolationCode = ViolationCode("kaml.config.invalid-line-break")
+
+    /**
+     * An option of [com.davils.kaml.core.syntax.format.yamlFormatOptions] outside the range it allows, such as an
+     * indent of zero.
+     *
+     * @since 1.3.0
+     */
+    public val INVALID_FORMAT_OPTION: ViolationCode = ViolationCode("kaml.format.invalid-option")
 }
