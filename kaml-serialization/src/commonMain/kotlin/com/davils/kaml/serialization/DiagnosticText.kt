@@ -23,13 +23,12 @@ import com.davils.kore.core.text.LineMap
 private const val HEADING: String = "The YAML could not be decoded:"
 
 internal object DiagnosticText {
-    fun render(text: String, diagnostics: List<YamlDiagnostic>): String {
-        val indexed = text.takeIf { it.length <= Limits.MAX_LINE_MAP_LENGTH }.orEmpty()
-        val lines = LineMap.of(indexed)
+    fun render(text: String?, diagnostics: List<YamlDiagnostic>): String {
+        val lines = text?.takeIf { it.length <= Limits.MAX_LINE_MAP_LENGTH }?.let(LineMap::of)
         val message = StringBuilder(HEADING)
         var shown = 0
         for (diagnostic in diagnostics) {
-            val line = "\n" + lineOf(lines, indexed, diagnostic)
+            val line = "\n" + lineOf(lines, text.orEmpty(), diagnostic)
             val isFull = shown > 0 && message.length + line.length > Limits.MAX_MESSAGE_LENGTH
             if (isFull) break
             message.append(line)
@@ -40,9 +39,9 @@ internal object DiagnosticText {
         return message.toString()
     }
 
-    private fun lineOf(lines: LineMap, text: String, diagnostic: YamlDiagnostic): String {
+    private fun lineOf(lines: LineMap?, text: String, diagnostic: YamlDiagnostic): String {
         val offset = diagnostic.range.start.coerceAtMost(text.length)
-        val position = lines.positionOf(offset)
-        return "$position ${diagnostic.message} [${diagnostic.code}]"
+        val position = lines?.let { known -> "${known.positionOf(offset)} " }.orEmpty()
+        return "$position${diagnostic.message} [${diagnostic.code}]"
     }
 }

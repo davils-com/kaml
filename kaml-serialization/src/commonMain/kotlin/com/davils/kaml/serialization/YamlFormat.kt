@@ -141,7 +141,7 @@ public class YamlFormat internal constructor(
      * @since 1.0.0
      */
     public fun <T> decodeFromNode(deserializer: DeserializationStrategy<T>, node: YamlNode): T =
-        valueOf(decodeOrFailure(deserializer, node), text = "")
+        valueOf(decodeOrFailure(deserializer, node), text = null)
 
     /**
      * Decodes the single document of [text] and reports every problem instead of throwing.
@@ -220,7 +220,7 @@ public class YamlFormat internal constructor(
         return root
     }
 
-    private fun <T> valueOf(decoding: YamlDecoding<T>, text: String): T {
+    private fun <T> valueOf(decoding: YamlDecoding<T>, text: String?): T {
         if (decoding is YamlDecoding.Decoded) return decoding.value
         throw YamlDecodingException(decoding.diagnostics, DiagnosticText.render(text, decoding.diagnostics))
     }

@@ -100,7 +100,7 @@ class YamlDecodingTest : FunSpec({
             val lines = message.lines()
 
             lines.first() shouldBe "The YAML could not be decoded:"
-            lines[1] shouldBe """1:1 There is no property "extra1" [kaml.decode.unknown-property]"""
+            lines[1] shouldBe """There is no property "extra1" [kaml.decode.unknown-property]"""
             message shouldEndWith "more problems"
             message.length shouldBeLessThanOrEqual Limits.MAX_MESSAGE_LENGTH + "\nand 40 more problems".length
             failure.diagnostics.size shouldBe KEYS

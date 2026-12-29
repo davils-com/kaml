@@ -22,9 +22,10 @@ import kotlinx.serialization.SerializationException
 /**
  * Thrown by [YamlFormat.decodeFromString] and [YamlFormat.decodeFromNode] when YAML cannot be decoded.
  *
- * The message lists the problems with their line and column, escaped and bounded so that it is safe to log; it never
- * contains raw input and has no cause, so no message of a serializer leaks through it. [diagnostics] holds every
- * problem.
+ * The message lists the problems, escaped and bounded so that it is safe to log; it never contains raw input and has no
+ * cause, so no message of a serializer leaks through it. Each problem is listed with its line and column if they are
+ * known: they are not for a node, whose text the format never sees, and for a text longer than
+ * [com.davils.kore.core.Limits.MAX_LINE_MAP_LENGTH]. [diagnostics] holds every problem.
  *
  * @since 1.0.0
  */
