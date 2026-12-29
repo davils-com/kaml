@@ -19,7 +19,7 @@ package com.davils.kaml.core.source
  * The encodings of YAML 1.2 that kaml decodes from bytes.
  *
  * The encoding of a byte source is detected from its byte order mark or from the zero bytes among its first four
- * bytes; a source without either is UTF-8.
+ * bytes; a source without either is UTF-8. [YamlSource.encoding] tells the encoding of a source.
  *
  * @since 1.0.0
  */

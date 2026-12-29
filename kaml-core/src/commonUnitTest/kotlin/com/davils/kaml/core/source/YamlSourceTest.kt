@@ -23,6 +23,7 @@ import com.davils.kaml.core.node.get
 import com.davils.kaml.core.node.string
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -78,6 +79,22 @@ class YamlSourceTest : FunSpec({
 
         test("falls back to UTF-8 for no bytes") {
             SourceDecoding.encodingOf(ByteArray(0)) shouldBe YamlEncoding.Utf8
+        }
+    }
+
+    context("the encoding of a source") {
+        YamlEncoding.entries.forEach { encoding ->
+            test("is $encoding for bytes in $encoding") {
+                YamlSource.of(DOCUMENT.encodedAs(encoding)).encoding shouldBe encoding
+            }
+        }
+
+        test("is the detected one even if the bytes are invalid in it") {
+            YamlSource.of(invalidUtf8).encoding shouldBe YamlEncoding.Utf8
+        }
+
+        test("is unknown for a text, which is not decoded") {
+            YamlSource.of(DOCUMENT).encoding.shouldBeNull()
         }
     }
 

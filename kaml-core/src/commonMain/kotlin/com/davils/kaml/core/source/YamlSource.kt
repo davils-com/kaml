@@ -45,6 +45,14 @@ public class YamlSource private constructor(
      */
     public val name: String?,
 ) {
+    /**
+     * The encoding detected from the first bytes of the source, or `null` if the source was created from text, which
+     * is not decoded. It says how the bytes are read, not that they are valid in that encoding.
+     *
+     * @since 1.3.0
+     */
+    public val encoding: YamlEncoding? = SourceDecoding.encodingOf(bytes).takeIf { text == null }
+
     internal val byteLength: Int get() = bytes.size
 
     override fun toString(): String {
