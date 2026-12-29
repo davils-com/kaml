@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.0 - 2026-12-29
+
+### Added
+
+- **`YamlSource.encoding` tells the encoding of a source.** It is the `YamlEncoding` detected from the bytes of the
+  source, and `null` for a source created from text ([#4](https://github.com/davils-com/kaml/issues/4)).
+- **`YamlViolationCodes.INVALID_FORMAT_OPTION`** is the code of an option `yamlFormatOptions` refuses. The code itself,
+  `kaml.format.invalid-option`, is unchanged ([#3](https://github.com/davils-com/kaml/issues/3)).
+
+### Changed
+
+- **kaml builds on Kore 3.5.0, Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.**
+  The JVM variants of every module now declare `org.gradle.jvm.version` 25, so Gradle refuses kaml on an older JDK when
+  it resolves the dependencies and not at run time.
+- **A failure of the platform passes through a predicate.** An `InterruptedException` that a key predicate of a redaction
+  or a check of a custom tag throws on the JVM is thrown on and leaves the thread interrupted, instead of counting as
+  a failure of the predicate. Every other exception is handled as before.
+
+### Fixed
+
+- **A `YamlDecodingException` shows a position only where it knows one.** The message for a node, whose text the format
+  never sees, and for a text too long to index named line 1 and column 1 for every problem; it now leaves the position
+  out. The ranges in `diagnostics` are unchanged ([#2](https://github.com/davils-com/kaml/issues/2)).
+- **The documentation says what kaml does.** The KDoc of `YamlMerged.originOf` says that it never returns `null`, and
+  the entries of 1.0.0 and 1.0.1 below are corrected ([#5](https://github.com/davils-com/kaml/issues/5)).
+
 ## 1.2.1 - 2026-12-17
 
 ### Fixed
@@ -111,7 +137,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **kaml builds on Kore 2.5.0, Kreate 5.5.2 and Gradle 9.9.2**, the versions every Davils library of this round shares, so
   an application that uses several of them resolves a single Kore. Nothing kaml reads, writes or refuses changes.
-- **kaml builds on Kore 2.3.1.** The structures keyed by input, the work budget of `kaml-document` and the shortest
+- **kaml uses the structures of Kore**, since Kore 2.3.1 on the way to this release. The structures keyed by input, the work budget of `kaml-document` and the shortest
   text of a float now come from Kore: `OrderedIndex`, `OrderedMap` and `OrderedSet` find keys by comparison and never
   by hash code, `WorkBudget` counts the steps of a query, a merge, a diff, a patch or a redaction, and
   `ShortestDecimal` gives the digits of a float alike on the JVM and on Wasm. kaml drops its own copies of them; what
@@ -132,8 +158,7 @@ way.
 - **The YAML model.** Tags, anchors that refuse names YAML does not allow, versions, tag directives and the styles
   of scalars and collections.
 - **The node model.** Immutable scalars, sequences, mappings, documents and streams whose depth is bounded, mappings
-  without duplicate keys, typed accessors that return `null` on overflow, builders and, on the JVM, `BigInteger`
-  accessors.
+  without duplicate keys, typed accessors that return `null` on overflow and builders.
 - **Tag resolution** with the failsafe, JSON, core and YAML 1.1 schemas and custom schemas, by hand-written linear
   scanners instead of regular expressions.
 - **The event stream** of the YAML specification.
@@ -162,8 +187,8 @@ way.
   programs and steps.
 - **JSONPath** (RFC 9535) with nesting, step and result budgets; a query beyond a budget fails instead of
   answering in part.
-- **JSON Patch** (RFC 6902), **JSON Merge Patch** (RFC 7396) and diffs on the node graph and in place on the
-  syntax tree, within an operation limit and the node budget.
+- **JSON Patch** (RFC 6902) and **JSON Merge Patch** (RFC 7396) on the node graph and in place on the syntax tree, and
+  diffs on the node graph, within an operation limit and the node budget.
 - **Layered merges** with the origin of every value, merging sequences by key through an ordered index that
   colliding hash codes cannot slow down.
 - **Redaction that fails closed**: broken documents are refused, targets behind aliases, merge keys and
